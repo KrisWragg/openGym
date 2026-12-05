@@ -975,6 +975,41 @@ describe('"Your bars" on a device that has not synced', () => {
     expect([sync(P, Q), sync(Q, P)].some(m => JSON.stringify(at(m, 'big')) === JSON.stringify(bars(22)))).toBe(true)
   })
 
+  it('a marker that counts but is of other bars does not stay on these: two copies with different bars under one stamp', () => {
+    const base = agreedBars()
+    // Both markers count by their stamp. The merge takes one copy's bars and the marker written last.
+    const X = putTop(clone(base), bars(25), 3500, 3400, 'home')
+    const Y = putTop(clone(base), bars(17), 3500, 3000, 'home')
+    Y.edited.barsAt = 4000
+    const both = [sync(X, Y), sync(Y, X)]
+    for (const merged of both) expect(barsOf(merged)).toEqual({ at: JSON.stringify(top(merged)) === JSON.stringify(bars(25)) ? 3400 : 3000, gym: 'home' })
+    expect(both.some(m => JSON.stringify(top(m)) === JSON.stringify(bars(25)))).toBe(true)
+    // Where the copy the bars came from says nothing, neither do they.
+    const Z = clone(X)
+    delete Z.barsAt
+    const plain = [sync(Z, Y), sync(Y, Z)]
+    for (const merged of plain) expect(barsOf(merged)).toEqual(JSON.stringify(top(merged)) === JSON.stringify(bars(25)) ? { at: 3500, gym: undefined } : { at: 3000, gym: 'home' })
+    expect(plain.some(m => JSON.stringify(top(m)) === JSON.stringify(bars(25)))).toBe(true)
+  })
+
+  it('a marker of the same bars under another stamp is not theirs either', () => {
+    const base = agreedBars()
+    // Big gym's bars are 20 in both copies: edited at 2001 in one, set again at 3001 in the other.
+    // The older copy's marker was written again later (4000) and comes through the merge.
+    const X = putGym(clone(base), 'big', bars(20), 3001, 3001)
+    const Y = clone(base)
+    gym(Y, 'big')._f = { ...gym(Y, 'big')._f, barsAt: 4000 }
+    for (const merged of [sync(X, Y), sync(Y, X)]) {
+      expect(gymBarsSaid(gym(merged, 'big'))).toBe(true)
+      expect(gymBarsAt(gym(merged, 'big'))).toBe(3001)
+    }
+    // The working copy, the same way: 20 under 3500 with its marker, 20 under 3000 with a later-written one.
+    const P = putTop(clone(base), bars(20), 3500, 3400, 'home')
+    const Q = putTop(clone(base), bars(20), 3000, 2900, 'home')
+    Q.edited.barsAt = 4000
+    for (const merged of [sync(P, Q), sync(Q, P)]) expect(barsOf(merged)).toEqual({ at: 3400, gym: 'home' })
+  })
+
   it('a marker that came through the merge and counts is left as it is', () => {
     const base = agreedBars()
     // The same bars under the same stamp, said to be of two gyms: the marker written last stays.

@@ -82,17 +82,22 @@ function mergeGymBars(out, a, b) {
   const sides = [a, b].map(S => new Map(list(S?.equipProfiles).filter(p => p && p.id != null).map(p => [p.id, p])))
   // The marker goes with the bars it is of. The two are separate fields, each merged by its own
   // stamp, and a marker written again over bars that stayed as they were (levelBars) has the
-  // later one: the merge then puts one copy's bars under the other's marker, which no longer
-  // counts, and the bars say nothing of when or where they were edited.
+  // later one: the merge then puts one copy's bars under the other's marker. That marker either
+  // no longer counts, and the bars say nothing of when or where they were edited, or (two copies
+  // with different bars under one stamp) it counts and says it of the wrong bars. So where the
+  // marker that came through is not one of a copy that holds these very bars, it is that copy's.
+  const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null)
+  const marker = (has, mine) => (!has.length || has.some(o => same(o.barsAt, mine)) ? mine : has[0].barsAt)
   out.equipProfiles = out.equipProfiles.map(p => {
-    if (!p || p.id == null || gymBarsSaid(p)) return p
-    const o = sides.map(side => side.get(p.id)).find(o => o && gymBarsSaid(o) && gymBarStamp(o) === gymBarStamp(p) && sameBars(o.barDefaults, p.barDefaults))
-    return o ? { ...p, barsAt: [...o.barsAt] } : p
+    if (!p || p.id == null) return p
+    const has = sides.map(side => side.get(p.id)).filter(o => o && gymBarStamp(o) === gymBarStamp(p) && sameBars(o.barDefaults, p.barDefaults))
+    const m = marker(has, p.barsAt)
+    if (same(m, p.barsAt)) return p
+    const { barsAt, ...q } = p
+    return m === undefined ? q : { ...q, barsAt: clone(m) }
   })
-  if (!topMark(out)) {
-    const S = [a, b].find(S => topMark(S) && barStamp(S) === barStamp(out) && sameBars(S.barDefaults, out.barDefaults))
-    if (S) out.barsAt = [...S.barsAt]
-  }
+  const m = marker([a, b].filter(S => S && barStamp(S) === barStamp(out) && sameBars(S.barDefaults, out.barDefaults)), out.barsAt)
+  if (!same(m, out.barsAt)) { if (m === undefined) delete out.barsAt; else out.barsAt = clone(m) }
   out.equipProfiles = out.equipProfiles.map(p => {
     if (!p || p.id == null || !gymBarsSaid(p)) return p
     let q = p
