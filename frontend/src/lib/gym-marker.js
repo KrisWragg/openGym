@@ -77,6 +77,17 @@ export function ownTop(S) {
  * Mutates `S`.
  */
 export function markRestored(S, now) {
+  // A backup from before gyms had lists of their own: its one list is every gym's, put back now.
+  // Left to the next change it would be a gym's first lists, which give way to any older entry.
+  const gyms = list(S?.equipProfiles).filter(p => p && p.id != null)
+  const at = S?.invGym != null ? S.invGym : S?.activeEquipId
+  for (const k of MARKED) {
+    const bareGyms = gyms.filter(p => !(k in p))
+    if (!bareGyms.length || !isMap(S[k])) continue
+    const put = gym => Object.fromEntries(Object.entries(S[k]).map(([key, e]) => [key, isMap(e) && e._ts != null ? { ...bare(e), _ts: now, _l: [now, now, gym] } : clone(e)]))
+    for (const p of bareGyms) { p[k] = put(p.id); p._f = { ...(isMap(p._f) ? p._f : {}), [k]: now } }
+    if (at != null) S[k] = put(at)
+  }
   for (const p of list(S?.equipProfiles)) {
     if (!p || p.id == null) continue
     for (const k of MARKED) {

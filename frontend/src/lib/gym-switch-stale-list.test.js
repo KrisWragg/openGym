@@ -511,6 +511,23 @@ describe('a restore that replaces', () => {
     for (const merged of [sync(R, later), sync(later, R)]) expect(K.get(gym(merged, 'big'))).toEqual(K.side)
   })
 
+  it('a backup from before gyms had their own lists puts its one list back at every gym', () => {
+    const base = agreed(K)
+    // Taken before 1.4.4: the gyms hold no lists, there is only the one working copy.
+    const backup = clone(base)
+    delete backup.invGym
+    backup.equipProfiles = backup.equipProfiles.map(p => { const q = { ...p }; for (const k of ['plates', 'dumbbells', 'stackWeights', 'barDefaults']) delete q[k]; return q })
+    // B has been to Big gym and holds its list as loaded there; it has not seen the restore.
+    const B = change(base, s => { switchGym(s, 'big', 3000) }, 3000)
+    // A restores the backup, makes a change, then meets B.
+    const R = idle(restore(clone(base), backup, 5000), 5100)
+    expect(K.get(gym(R, 'big'))).toEqual(K.home)
+    for (const merged of [sync(R, B), sync(B, R)]) {
+      expect(K.get(gym(merged, 'big'))).toEqual(K.home)
+      expect(K.get(gym(merged, 'home'))).toEqual(K.home)
+    }
+  })
+
   it('after a backup is merged in while this device stood at another gym, what it brought is the gym in use’s', () => {
     const base = agreed(K)
     // This device went to Big gym and added a stack for m2 there; the backup was taken at Home gym.
