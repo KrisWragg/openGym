@@ -86,7 +86,9 @@ function mergeGymBars(out, a, b) {
     for (const side of sides) {
       const o = side.get(p.id)
       if (!o || !gymBarsSaid(o) || !('barDefaults' in o)) continue
-      if (gymBarsAt(o) > gymBarsAt(q) && !sameBars(o.barDefaults, q.barDefaults)) q = { ...q, barDefaults: clone(o.barDefaults), barsAt: [gymBarStamp(p), gymBarsAt(o)] }
+      // The same bars edited later still count as edited then: left at the earlier time, an edit
+      // made in between would go back over them at the next merge, or not, by the order of merging.
+      if (gymBarsAt(o) > gymBarsAt(q)) q = { ...q, barDefaults: clone(o.barDefaults), barsAt: [gymBarStamp(p), gymBarsAt(o)] }
     }
     return q
   })

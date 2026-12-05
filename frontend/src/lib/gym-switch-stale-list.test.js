@@ -496,6 +496,16 @@ describe('a gym’s first lists are not an edit of it', () => {
     for (const merged of [sync(B, A), sync(A, B)]) expect(gym(merged, 'big').barDefaults).toEqual({ barbell: 15 })
   })
 
+  it('nor when there were no bars set at all: a gym’s first bars, the built-in ones, still say nobody edited them', () => {
+    const base = fresh()
+    const A = change(base, s => { s.barDefaults = { barbell: 15 } }, 2000)
+    const C = idle(base, 3000)
+    expect(gym(C, 'home').barDefaults).toEqual({})
+    expect(gymBarsSaid(gym(C, 'home'))).toBe(true)
+    expect(gymBarsAt(gym(C, 'home'))).toBe(0)
+    for (const merged of [sync(C, A), sync(A, C)]) expect(gym(merged, 'home').barDefaults).toEqual({ barbell: 15 })
+  })
+
   it('a gym an older app added starts with the bars in use, which nobody edited there', () => {
     // Home gym's bars are set after the update, so they say they are Home gym's.
     const S = change(idle(fresh(), 1000), s => { s.barDefaults = { barbell: 15 } }, 2000)
@@ -784,6 +794,19 @@ describe('"Your bars" on a device that has not synced', () => {
     }
   })
 
+  it('the same bars set again later count as edited then, so an edit made in between does not come back, whatever the order of merging', () => {
+    const base = agreedBars()
+    // Big gym's bars: 25 since 2001 on one device (written again at 3500), 22 set on another at
+    // 2500, and set back to 25 on a third at 3001. The last edit is 25, at 3001.
+    const X = putGym(clone(base), 'big', bars(25), 3500, 2001)
+    const Y = putGym(clone(base), 'big', bars(25), 3001, 3001)
+    const Z = putGym(clone(base), 'big', bars(22), 2500, 2500)
+    for (const merged of [sync(sync(X, Y), Z), sync(Z, sync(Y, X)), sync(X, sync(Y, Z)), sync(sync(X, sync(Y, Z)), Z), sync(sync(X, Z), Y), sync(Y, sync(Z, X))]) {
+      expect(at(merged, 'big')).toEqual(bars(25))
+      expect(gymBarsAt(gym(merged, 'big'))).toBe(3001)
+    }
+  })
+
   it('a merge leaves bars alone where one side does not say when it edited them', () => {
     const base = agreedBars()
     const X = putGym(clone(base), 'big', bars(20), 3500, null)
@@ -868,6 +891,30 @@ describe('"Your bars" on a device that has not synced', () => {
     const merged = sync(atBig(), edited(agreedBars()))
     expect(top(merged)).toEqual(bars(25))
     expect(barsOf(merged)).toEqual({ at: 3001, gym: 'big' })
+  })
+
+  it('a merge leaves a gym’s bars alone where the copy that came through does not say, even when the other says it edited them after that stamp', () => {
+    // Clocks apart: one device's bars say they were edited at 5000, under a stamp of 3001. An app
+    // without the marker wrote the gym's bars at 3500: it is read by its stamp, and wins by it.
+    const base = agreedBars()
+    const X = putGym(clone(base), 'big', bars(20), 3500, null)
+    const Y = putGym(clone(base), 'big', bars(25), 3001, 5000)
+    for (const merged of [sync(X, Y), sync(Y, X)]) expect(at(merged, 'big')).toEqual(bars(20))
+  })
+
+  it('another gym’s bars in the working copy that match this gym’s still say they are the other gym’s, and give way when this gym’s change', () => {
+    // A device at Home gym synced its bars into the working copy of this one, at Big gym: they
+    // happen to be the same as Big gym's own. A merge leaves the marker as it is.
+    const A = putTop(clone(atBig()), bars(20), 4500, 4400, 'home')
+    const merged = sync(A, clone(A))
+    expect(barsOf(merged)).toEqual({ at: 4400, gym: 'home' })
+    // An app without the marker then sets Big gym's bars, under a stamp older than the working
+    // copy's: read as Big gym's own the working copy would win by its stamp and undo the edit.
+    const Y = putGym(clone(merged), 'big', bars(25), 4200, null)
+    for (const next of [idle(sync(merged, Y), 6000), idle(sync(Y, merged), 6000)]) {
+      expect(at(next, 'big')).toEqual(bars(25))
+      expect(top(next)).toEqual(bars(25))
+    }
   })
 
   it('settling twice changes nothing', () => {
