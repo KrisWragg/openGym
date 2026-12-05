@@ -4,16 +4,18 @@
 // (`_ts`), and the newer stamp wins a sync (sync-merge.js mergeStampedMap). Loading a gym stamps
 // its entries with the time of the switch (gym-inventory.js load), so a list that was only loaded
 // looked like one edited then, and beat an edit another device had made to that gym in between.
+// And the working copy is one list for whichever gym is in use, so two devices at different gyms
+// put each other's entries into it.
 //
-// So an entry written by this app also says when its content was last edited:
+// So an entry written by this app also says when its content was last edited, and at which gym:
 //
-//   { unit, weights, _ts, _l: [stamp, editedAt] }
+//   { unit, weights, _ts, _l: [stamp, editedAt, gymId] }
 //
 // `_l` counts only while its first number is the entry's own `_ts`. Whatever stamps the entry
 // again without knowing the marker (an older app's edit or switch, a restore, the server) leaves
-// the two apart, and the entry is read as edited at `_ts`, as it always was. Two entries that both
-// carry a marker in force are compared by when they were edited; every other pair by `_ts`, the
-// rule from before the marker.
+// the two apart, and the entry is read as edited at `_ts`, as it always was. Two entries of the
+// same gym that both carry a marker in force are compared by when they were edited; every other
+// pair by `_ts`, the rule from before the marker.
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const list = v => (Array.isArray(v) ? v : [])
 const clone = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
@@ -23,21 +25,26 @@ const stampOf = v => (isMap(v) ? Number(v._ts) || 0 : 0)
 export const MARKED = ['plates', 'dumbbells', 'stackWeights']
 
 /** Whether the entry's marker is in force. */
-export const known = e => isMap(e) && e._ts != null && Array.isArray(e._l) && e._l.length === 2 && e._l[0] === e._ts
+export const marked = e => isMap(e) && e._ts != null && Array.isArray(e._l) && e._l.length === 3 && e._l[0] === e._ts
+/** Whether the entry says it is gym `gym`'s. */
+export const known = (e, gym) => gym != null && marked(e) && e._l[2] === gym
+/** Whether the entry says it is another gym's. */
+export const foreign = (e, gym) => marked(e) && e._l[2] != null && e._l[2] !== gym
 /** When the entry's content was last edited: what the marker says, else its stamp. */
-export const editedAt = e => (known(e) ? Number(e._l[1]) || 0 : stampOf(e))
+export const editedAt = e => (marked(e) ? Number(e._l[1]) || 0 : stampOf(e))
 /** The entry without its stamp and marker. */
 export const bare = e => { if (!isMap(e)) return e; const { _ts, _l, ...rest } = e; return rest }
 export const sameContent = (a, b) => JSON.stringify(bare(a)) === JSON.stringify(bare(b))
-/** The entry under stamp `at`, still saying when its content was edited. */
-export const under = (e, at) => (stampOf(e) === at && known(e) ? clone(e) : { ...clone(bare(e)), _ts: at, _l: [at, editedAt(e)] })
+/** The entry as gym `gym`'s under stamp `at`, still saying when its content was edited. */
+export const under = (e, at, gym) => ({ ...clone(bare(e)), _ts: at, _l: [at, editedAt(e), gym] })
 
 /**
  * After two copies merged into `out` (sync-merge.js mergeStates): a gym's list is one field of its
- * profile and came whole from the copy that wrote the field last, which a switch does too. Entry
- * by entry, where both copies hold one with a marker in force, the one edited last stays. Then the
- * working copy of the gym in use takes the gym's entry where the two say different edit times: a
- * list loaded stale, or an entry of the gym another device is at. Mutates `out`.
+ * profile and came whole from the copy that wrote the field last, which a switch does too, and the
+ * first change after the update (it gives every gym the lists in use). Entry by entry, one that
+ * says it was edited at this gym, later than the entry that came through, takes its place. Then the working copy of the gym in use: an entry that says it is another gym's gives
+ * way to this gym's (or goes, where this gym has none), and one loaded stale to the gym's newer
+ * one. Mutates `out`.
  */
 export function mergeGymLists(out, a, b) {
   const gyms = list(out?.equipProfiles)
@@ -51,11 +58,17 @@ export function mergeGymLists(out, a, b) {
     for (const k of MARKED) {
       if (!isMap(p[k])) continue
       let m = null
+      // What the list that came through was last edited at, for an entry it does not hold at all:
+      // one edited at this gym since goes in, one from before stays out (a copy from another gym
+      // replaces the whole list, and so drops entries).
+      const all = Object.values(p[k])
+      const last = all.length ? Math.max(...all.map(editedAt)) : Number(p._f?.[k]) || 0
       for (const side of [x, y]) {
         if (!isMap(side[k])) continue
         for (const [key, e] of Object.entries(side[k])) {
-          const cur = (m || p[k])[key]
-          if (known(e) && known(cur) && editedAt(e) > editedAt(cur)) (m ||= { ...p[k] })[key] = clone(e)
+          if (!known(e, p.id)) continue
+          const list = m || p[k]
+          if (key in list ? editedAt(e) > editedAt(list[key]) : !(key in p[k]) && editedAt(e) > last) (m ||= { ...p[k] })[key] = clone(e)
         }
       }
       if (m) q = { ...q, [k]: m }
@@ -66,9 +79,15 @@ export function mergeGymLists(out, a, b) {
   if (g) for (const k of MARKED) {
     if (!isMap(out[k]) || !isMap(g[k])) continue
     let m = null
-    for (const [key, own] of Object.entries(g[k])) {
-      const top = out[k][key]
-      if (known(own) && known(top) && editedAt(own) !== editedAt(top)) (m ||= { ...out[k] })[key] = under(own, Math.max(stampOf(own), stampOf(top)))
+    for (const [key, top] of Object.entries(out[k])) {
+      const own = g[k][key]
+      if (foreign(top, g.id)) {
+        m ||= { ...out[k] }
+        if (key in g[k]) m[key] = under(own, Math.max(stampOf(own), stampOf(top)), g.id)
+        else delete m[key]
+      } else if (known(top, g.id) && known(own, g.id) && editedAt(own) > editedAt(top)) {
+        (m ||= { ...out[k] })[key] = under(own, Math.max(stampOf(own), stampOf(top)), g.id)
+      }
     }
     if (m) out[k] = m
   }
