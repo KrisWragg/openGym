@@ -1,0 +1,76 @@
+// What a gym's list entry says about itself (#1723).
+//
+// The plates of a unit, the dumbbells of a unit and a machine's stack are entries with a stamp
+// (`_ts`), and the newer stamp wins a sync (sync-merge.js mergeStampedMap). Loading a gym stamps
+// its entries with the time of the switch (gym-inventory.js load), so a list that was only loaded
+// looked like one edited then, and beat an edit another device had made to that gym in between.
+//
+// So an entry written by this app also says when its content was last edited:
+//
+//   { unit, weights, _ts, _l: [stamp, editedAt] }
+//
+// `_l` counts only while its first number is the entry's own `_ts`. Whatever stamps the entry
+// again without knowing the marker (an older app's edit or switch, a restore, the server) leaves
+// the two apart, and the entry is read as edited at `_ts`, as it always was. Two entries that both
+// carry a marker in force are compared by when they were edited; every other pair by `_ts`, the
+// rule from before the marker.
+const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
+const list = v => (Array.isArray(v) ? v : [])
+const clone = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
+const stampOf = v => (isMap(v) ? Number(v._ts) || 0 : 0)
+
+/** The gym lists whose entries carry their own stamp. */
+export const MARKED = ['plates', 'dumbbells', 'stackWeights']
+
+/** Whether the entry's marker is in force. */
+export const known = e => isMap(e) && e._ts != null && Array.isArray(e._l) && e._l.length === 2 && e._l[0] === e._ts
+/** When the entry's content was last edited: what the marker says, else its stamp. */
+export const editedAt = e => (known(e) ? Number(e._l[1]) || 0 : stampOf(e))
+/** The entry without its stamp and marker. */
+export const bare = e => { if (!isMap(e)) return e; const { _ts, _l, ...rest } = e; return rest }
+export const sameContent = (a, b) => JSON.stringify(bare(a)) === JSON.stringify(bare(b))
+/** The entry under stamp `at`, still saying when its content was edited. */
+export const under = (e, at) => (stampOf(e) === at && known(e) ? clone(e) : { ...clone(bare(e)), _ts: at, _l: [at, editedAt(e)] })
+
+/**
+ * After two copies merged into `out` (sync-merge.js mergeStates): a gym's list is one field of its
+ * profile and came whole from the copy that wrote the field last, which a switch does too. Entry
+ * by entry, where both copies hold one with a marker in force, the one edited last stays. Then the
+ * working copy of the gym in use takes the gym's entry where the two say different edit times: a
+ * list loaded stale, or an entry of the gym another device is at. Mutates `out`.
+ */
+export function mergeGymLists(out, a, b) {
+  const gyms = list(out?.equipProfiles)
+  if (!gyms.length) return out
+  const by = S => new Map(list(S?.equipProfiles).filter(p => p && p.id != null).map(p => [p.id, p]))
+  const A = by(a), B = by(b)
+  out.equipProfiles = gyms.map(p => {
+    const x = p && p.id != null && A.get(p.id), y = x && B.get(p.id)
+    if (!y) return p
+    let q = p
+    for (const k of MARKED) {
+      if (!isMap(p[k])) continue
+      let m = null
+      for (const side of [x, y]) {
+        if (!isMap(side[k])) continue
+        for (const [key, e] of Object.entries(side[k])) {
+          const cur = (m || p[k])[key]
+          if (known(e) && known(cur) && editedAt(e) > editedAt(cur)) (m ||= { ...p[k] })[key] = clone(e)
+        }
+      }
+      if (m) q = { ...q, [k]: m }
+    }
+    return q
+  })
+  const g = out.invGym != null && out.equipProfiles.find(p => p && p.id === out.invGym)
+  if (g) for (const k of MARKED) {
+    if (!isMap(out[k]) || !isMap(g[k])) continue
+    let m = null
+    for (const [key, own] of Object.entries(g[k])) {
+      const top = out[k][key]
+      if (known(own) && known(top) && editedAt(own) !== editedAt(top)) (m ||= { ...out[k] })[key] = under(own, Math.max(stampOf(own), stampOf(top)))
+    }
+    if (m) out[k] = m
+  }
+  return out
+}
