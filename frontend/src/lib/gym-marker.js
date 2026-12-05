@@ -80,6 +80,19 @@ const setBars = (S, v) => { if (isMap(v) && Object.keys(v).length) S.barDefaults
  */
 function mergeGymBars(out, a, b) {
   const sides = [a, b].map(S => new Map(list(S?.equipProfiles).filter(p => p && p.id != null).map(p => [p.id, p])))
+  // The marker goes with the bars it is of. The two are separate fields, each merged by its own
+  // stamp, and a marker written again over bars that stayed as they were (levelBars) has the
+  // later one: the merge then puts one copy's bars under the other's marker, which no longer
+  // counts, and the bars say nothing of when or where they were edited.
+  out.equipProfiles = out.equipProfiles.map(p => {
+    if (!p || p.id == null || gymBarsSaid(p)) return p
+    const o = sides.map(side => side.get(p.id)).find(o => o && gymBarsSaid(o) && gymBarStamp(o) === gymBarStamp(p) && sameBars(o.barDefaults, p.barDefaults))
+    return o ? { ...p, barsAt: [...o.barsAt] } : p
+  })
+  if (!topMark(out)) {
+    const S = [a, b].find(S => topMark(S) && barStamp(S) === barStamp(out) && sameBars(S.barDefaults, out.barDefaults))
+    if (S) out.barsAt = [...S.barsAt]
+  }
   out.equipProfiles = out.equipProfiles.map(p => {
     if (!p || p.id == null || !gymBarsSaid(p)) return p
     let q = p
