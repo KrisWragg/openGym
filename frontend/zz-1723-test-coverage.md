@@ -198,8 +198,7 @@ first bars); mutation list 95 entries, 4 bars ones judged equivalent or marker-o
 G34, G43), not independently checked. Shipped test files: 4, 132 tests. Wider gym, sync and store
 tests: 80 files, 795 tests; typecheck clean.
 
-Not yet traced: the few regression seeds that are new with bars (bars clobbered with a 1.4.3 or
-1.4.6 device in the fleet, and in some restore runs).
+The regression seeds new with bars are traced in "Second pass" below.
 
 ## Known limits (to state in the PR)
 
@@ -207,3 +206,110 @@ Not yet traced: the few regression seeds that are new with bars (bars clobbered 
   from a 1.4.3 or 1.4.6 device. Mixed fleets are fixed between updated devices only.
 - Sign-in and merge-in restores keep the preferred side as before.
 - 1.4.6's shared-copy leak between devices at different gyms is narrowed, not removed.
+
+## Second pass (Linux container, from a00aa88a1 / scratch tip 6f9e1da83)
+
+### Baseline
+
+The full matrix run again on the untouched tip gives the same figures as the table above:
+14 / 19 / 132 / 11 regressions (fixed 6,776 / 9,061 / 23,401 / 5,324). Results kept in
+`zz-tools/base/`. `zz-tools/matrix-par.sh` runs the four modes side by side (about 70 minutes on
+4 cores).
+
+How to read a seed: a seed belongs to a harness, a mode and a setup. The first harness draws six
+more steps when `NOMIRROR` is set, so `restore1 908` in the leak-excluded mode is not the sequence
+`restore1 908` is in the unrestricted mode. "last" and "strict" draw the same sequence and differ
+only in which steps the leak filter skips.
+
+### Every regression seed, from the result files
+
+The matrix files only name the first four seeds of a setup. `LIST=1` (new, both harnesses) writes
+a `SEED` line for every regression and mixed seed; `zz-tools/list.sh` runs it for the setups that
+have any. The full list for a00aa88a1 is `zz-tools/seeds-a00aa88a.txt` (mode, setup, seed, class,
+leak flag, what only the fix fails, what only 1.4.6 fails).
+
+`zz-tools/auto.sh` minimises a seed and then drops each remaining step in turn, saying whether
+1.4.6 then fails the very entry only the fix failed. Where it does, 1.4.6 was right through that
+one step and not by a rule. Output for all 44 seeds below: `zz-tools/auto-a00aa88a.txt`.
+`zz-tools/drop.sh` drops chosen steps of a minimised seed.
+
+Clean regressions (the leak filter on), 44 lines, 31 different sequences. "AU" = every device
+updated, "MF" = a 1.4.3 or 1.4.6 device in the fleet.
+
+| Harness, mode | Setup seed | Fleet | What the fix fails | Class | Evidence |
+|---|---|---|---|---|---|
+| 1 last, strict | old143 866 | MF | bars of g0 overwritten | accident | A 1.4.3 device edits the bars, switches gym, edits again: both versions give the second edit to the gym it left. 1.4.6 keeps the first only because another device pulled between the two edits and settled later, with a newer stamp. Without that pull (sync.1) both fail alike. |
+| 1 last, strict; 2 | restore1 908 | AU | restored list lost | accident | A backup merged in is not stamped as restored (both versions). 1.4.6 keeps it only because two switches then restamp the stale list, the #1723 behaviour. Without the two switches both lose it (run without the leak filter, which otherwise skips the last edit). |
+| 1 last | all 965 | MF | dumbbells "none" of g1 lost | real, mixed fleet | A 1.4.6 device switches to g1 stale and its list (newer stamp, no markers) drops the entry. 1.4.6 gets it back only through the working copy leaking it into g2 and back. With the fix the device at g2 holds an emptied entry under the same stamp, which a 1.4.6 device at g1 reads as g1's. Not cheap: a different stamp for the emptied entry brings back the ping-pong of case 14. |
+| 1 last, strict | all 1052, hetall 1052 | MF | bars of g1 lost | accident | A 1.4.3 device deletes the gym in use and goes to g1 with the old gym's bars: both versions write them to g1. 1.4.6 then puts g1's back only because another device had switched to g1 and its load stamp is newer. Without that switch both fail (and six more entries with it). |
+| 1 strict | all 555 | MF | bars of g0 lost | accident | Without sync.2, sync.1 or the last switch both fail alike. |
+| 1 last | hetskew 44 | AU | bars of g2: 101 instead of 102 | accident | Two devices with slow clocks both stamp "highest seen + 1" and get the same stamp for two different edits. 1.4.6 escapes the tie only because an unrelated no-op change on a third device rewrote something and raised the highest stamp. Without that no-op both fail alike. |
+| 1 last, strict | hetmixed 1202 | MF | stack m1 appears at g1 | accident | Without sync.2 1.4.6 shows the same entry there (and does not settle). |
+| 1 strict | hetmixed 1096 | MF | stack m1 appears at g1 | accident | Without sync.0 1.4.6 shows the same entry (and does not settle). |
+| 1 strict | hetrestore 1122 | AU | two entries appear at g2 | accident | Entries without a marker (fixture built by 1.4.6) leak as in 1.4.6, which looks clean only because its idle devices never merge. One unrelated change on d0 or d1 (tried at four positions each) and 1.4.6 shows the same two entries and a third. |
+| 1 last, strict | bare 1429 | AU | plates and dumbbells of g0 | accident | Entries with no stamp at all. Without sync.2, the edit or the last switch both fail alike: 1.4.6 recovers through a later switch winning an unstamped tie. |
+| 1 last, strict | bare143 51, 277, 388, 501, 918, 1009, 1114, 1351, 1369, 1485, 1494 | MF | one kg entry of g1 (or g0) | accident | A 1.4.3 device with unstamped lists. For each seed one step (a sync, a switch, an unrelated change or the upgrade) whose removal makes both fail alike; listed per seed in `auto-a00aa88a.txt`. |
+| 2 | old143 360, mixed 360 | MF | bars of g0 overwritten | accident | Same sequence as old143 866. |
+| 2 | mixed 489, 642, 1290 | MF | entries appear at a gym | accident | Without sync.1 (489), sync.0 (642), switch.0 or sync.0 (1290) 1.4.6 shows the same entries. |
+| 2 | all 144, 320, 733 | MF | entries appear at a gym | accident | Without the clear (144, 320) or sync.0 (733) 1.4.6 shows the same entries. |
+| 2 | restore 1241 | AU | stack m1 appears at g1 | accident | Without the edit, the backup or the restore 1.4.6 shows it too (an unmarked entry leaking, as in 1.4.6). |
+| 2 | tabs 659 | AU | plates lb appear at g2 | accident | Without the clear made at another gym 1.4.6 shows it too. |
+
+So with the leak filter on: no loss the fix causes with every device updated. One real loss in a
+mixed fleet (all 965), left and documented.
+
+Unrestricted mode: 132 regressions, every one flagged by the harness as a leak sequence (an edit
+at one gym and a move to another on a device that had not seen it): 0 clean. 81 of them are in
+setups with every device updated: first 67, migrate 2, baremig 2, restore 2, hetrestore 2 and one
+each in core1coarse, reset, signin, restore1, hetskew, hettabs. A sample of 40 went through
+`auto.sh` (`zz-tools/auto-free-sample.txt`):
+- first (13 sampled, all one of two shapes). "edit, first gym on that device, first gym on
+  another device": two devices each make their first gym without having synced. The fix gives
+  each gym the lists of the device that made it. 1.4.6 hands the first device's edit to the
+  second device's gym as well, through the shared working copy, and the oracle counts that as
+  wanted (the edit was made before there was any gym). The other shape, "edit of the bars, first
+  gym on another device, later edit of the bars on a third": the oracle freezes what the gym
+  should have when the gym is made, the fix ends on the last edit, which is the better answer.
+  Oracle artefact.
+- migrate 989 and 593, baremig 989 and 593: a real loss, fixed (below).
+- core1coarse 815, restore 162, restore1 9, signin 44, hetskew 832, hetrestore 332 and 360: one
+  step whose removal makes both fail alike.
+- restore 828, reset 197, hettabs 538: no single step; not traced further (leak sequences).
+
+### Real losses found and fixed (both bars, every device updated)
+
+16. The same bars set again later did not count as edited then (mutation entry G34, which was
+    not equivalent). A gym's bars X written at stamp 3500 but edited at 2001, the same X set on
+    another device at 3001, and Y set on a third at 2500: merged in one order the result was X,
+    in another Y, an older edit over a newer one. The merge now takes the later edit time also
+    where the contents are the same (as it already did for list entries). Matrix unchanged in
+    every mode and setup (`zz-tools/g34/`).
+17. The bars and their marker are separate fields, each merged by its own stamp. A marker written
+    again over bars that stayed as they were (a switch between two gyms with the same bars) has
+    the later stamp, so a merge could take one copy's bars and the other's marker. Either the
+    marker no longer counted and another gym's bars passed for unmarked ones and were written to
+    this gym (migrate 989: an edit of a gym's bars lost to a device that had switched to that
+    gym without pulling, which 1.4.6 got right), or it counted and said its piece about the
+    wrong bars (hetlong 19, seen while testing the first form of this fix). The marker that
+    comes out of a merge is now always the one of the copy the bars came from, for the working
+    copy and for each gym.
+
+Both have unit tests in `gym-switch-stale-list.test.js` that fail without the change.
+
+### Mutation entries G29, G30, G34, G43
+
+None was equivalent.
+- G29 (a gym's marker levelled when its bars came in with the change): observable. With no bars
+  set at all, a gym's first bars are the built-in ones and still have to say "never edited";
+  under the mutant the marker did not count and a device updating later put the built-in bars
+  over an edit. Test: "nor when there were no bars set at all".
+- G30 (a gym that says nothing is also healed in a merge): observable with clocks apart, where
+  one copy's edit time is later than the other's stamp. Test: "a merge leaves a gym's bars alone
+  where the copy that came through does not say".
+- G34: a real defect, see 16. The entry now mutates the fixed line back.
+- G43 (working copy healed when the contents are the same): observable one step later. The
+  mutant re-labels another gym's bars as this gym's, and they then beat an edit of this gym's
+  bars made by an app without the marker. Test: "another gym's bars in the working copy that
+  match this gym's still say they are the other gym's".
+
+New entries J1 to J9 cover rule 17.
