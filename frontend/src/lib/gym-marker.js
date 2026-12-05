@@ -58,11 +58,12 @@ export function mergeGymLists(out, a, b) {
     for (const k of MARKED) {
       if (!isMap(p[k])) continue
       let m = null
-      // What the list that came through was last edited at, for an entry it does not hold at all:
-      // one edited at this gym since goes in, one from before stays out (a copy from another gym
-      // replaces the whole list, and so drops entries).
+      // An entry the list that came through does not hold at all: a copy from another gym
+      // replaces the whole list, and so drops entries. Every entry of the list is as old as that
+      // or newer, so one edited at this gym after the oldest of them was not dropped by it, and
+      // goes in. One from before stays out, as it always did.
       const all = Object.values(p[k])
-      const last = all.length ? Math.max(...all.map(editedAt)) : Number(p._f?.[k]) || 0
+      const last = all.length ? Math.min(...all.map(editedAt)) : Number(p._f?.[k]) || 0
       for (const side of [x, y]) {
         if (!isMap(side[k])) continue
         for (const [key, e] of Object.entries(side[k])) {
