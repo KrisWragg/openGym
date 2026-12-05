@@ -55,6 +55,49 @@ export const adopted = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf
  */
 export const seeded = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf(e), _l: [stampOf(e), marked(e) ? 0 : stampOf(e), gym] } : clone(e))
 
+// ---- "Your bars" (barDefaults) is one value with one stamp, not a map of stamped entries: the
+// working copy's is `edited.barDefaults`, a gym's is its `_f.barDefaults`. Its marker sits beside
+// it and says the same two things: `S.barsAt = [stamp, editedAt, gymId]` for the working copy,
+// `gym.barsAt = [stamp, editedAt]` for a gym. As with an entry it counts only while its stamp is
+// the value's own, so an app that knows nothing of it leaves a value read by its stamp, as before.
+const barStamp = S => Number(S?.edited?.barDefaults) || 0
+const gymBarStamp = p => Number(p?._f?.barDefaults) || 0
+const topMark = S => (Array.isArray(S?.barsAt) && S.barsAt.length === 3 && S.barsAt[0] === barStamp(S) ? S.barsAt : null)
+/** When the working copy's bars were edited, and the gym they are of (undefined: it does not say). */
+export const barsOf = S => { const m = topMark(S); return m ? { at: Number(m[1]) || 0, gym: m[2] } : { at: barStamp(S), gym: undefined } }
+/** Whether a gym says when its own bars were edited: its stamp alone may be a first fill or a load. */
+export const gymBarsSaid = p => Array.isArray(p?.barsAt) && p.barsAt.length === 2 && p.barsAt[0] === gymBarStamp(p)
+/** When a gym's own bars were edited (its stamp, where it does not say). */
+export const gymBarsAt = p => (gymBarsSaid(p) ? Number(p.barsAt[1]) || 0 : gymBarStamp(p))
+const sameBars = (a, b) => JSON.stringify(isMap(a) ? a : {}) === JSON.stringify(isMap(b) ? b : {})
+const setBars = (S, v) => { if (isMap(v) && Object.keys(v).length) S.barDefaults = clone(v); else delete S.barDefaults }
+
+/**
+ * The bars' share of mergeGymLists. A gym's bars are one field, so the copy with the newer stamp
+ * won whole: where both sides say when theirs were edited and the other was edited later, it goes
+ * back. Then the working copy of the gym in use: bars of another gym, or ones loaded stale, give
+ * way to the gym's own.
+ */
+function mergeGymBars(out, a, b) {
+  const sides = [a, b].map(S => new Map(list(S?.equipProfiles).filter(p => p && p.id != null).map(p => [p.id, p])))
+  out.equipProfiles = out.equipProfiles.map(p => {
+    if (!p || p.id == null || !gymBarsSaid(p)) return p
+    let q = p
+    for (const side of sides) {
+      const o = side.get(p.id)
+      if (!o || !gymBarsSaid(o) || !('barDefaults' in o)) continue
+      if (gymBarsAt(o) > gymBarsAt(q) && !sameBars(o.barDefaults, q.barDefaults)) q = { ...q, barDefaults: clone(o.barDefaults), barsAt: [gymBarStamp(p), gymBarsAt(o)] }
+    }
+    return q
+  })
+  const g = out.invGym != null && out.equipProfiles.find(p => p && p.id === out.invGym)
+  const top = g && 'barDefaults' in g ? barsOf(out) : null
+  if (top && top.gym !== undefined && !sameBars(out.barDefaults, g.barDefaults) && (top.gym !== g.id || (gymBarsSaid(g) && gymBarsAt(g) > top.at))) {
+    setBars(out, g.barDefaults)
+    out.barsAt = [barStamp(out), gymBarsAt(g), g.id]
+  }
+}
+
 /**
  * After a restore (sync-merge.js stampRestore): the working copy is the list of the gym in use,
  * whatever gym its entries were loaded at. A backup merged in while this device stood at another
@@ -162,5 +205,6 @@ export function mergeGymLists(out, a, b) {
     }
     if (m) out[k] = m
   }
+  mergeGymBars(out, a, b)
   return out
 }
