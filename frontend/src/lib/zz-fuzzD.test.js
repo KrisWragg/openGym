@@ -46,11 +46,21 @@ it('fuzz', () => {
   const N = Number(process.env.N) || 1500
   if (process.env.SEED) {
     const cfg = CONFIGS[only], seed = Number(process.env.SEED)
-    let actions = gen(seed, cfg)
+    let actions = process.env.ACTIONS ? JSON.parse(process.env.ACTIONS) : gen(seed, cfg)
     const c0 = compare(cfg, actions, seed, HW)
     say('mirror', c0.mirror, 'class', c0.cls, 'onlyHead', c0.onlyHead, 'onlyMain', c0.onlyMain)
     if (c0.onlyHead.length && !process.env.NOSHRINK) { const w = c0.onlyHead.find(x => x.startsWith('LOST')) || c0.onlyHead.find(x => x.startsWith('APPEAR')) || c0.onlyHead[0]; actions = shrink(cfg, actions, seed, x => x.split('|')[0] === w.split('|')[0], HW, !c0.mirror) }
     say('actions', JSON.stringify(actions))
+    if (process.env.AUTO) {
+      // each step dropped in turn: does 1.4.6 then fail what only the fix failed? (was it right through that step alone)
+      const keys = c0.onlyHead
+      say('steps', actions.map((x, i) => i + ':' + x.type + '.' + x.d).join(' '))
+      for (let i = 0; i < actions.length; i++) {
+        const c = compare(cfg, actions.filter((_, j) => j !== i), seed, HW)
+        const both = keys.filter(k => c.m.fails.has(k) && c.h.fails.has(k)), neither = keys.filter(k => !c.m.fails.has(k) && !c.h.fails.has(k))
+        say('DROP', i, actions[i].type + '.' + actions[i].d, c.cls, c.mirror ? 'mirror' : 'clean', 'both-fail', JSON.stringify(both), 'neither', JSON.stringify(neither), 'onlyHead', JSON.stringify(c.onlyHead), 'onlyMain', JSON.stringify(c.onlyMain))
+      }
+    }
     for (const world of ['main', HW]) { const r = exec(world, cfg, actions, seed, true); say(world, 'FAILS', r.detail) }
     return
   }
