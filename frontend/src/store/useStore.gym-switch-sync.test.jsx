@@ -13,7 +13,7 @@ import { api } from '../lib/api.js'
 import { DEF, useStore } from './useStore.js'
 import { syncGymInventory, switchGym } from '../lib/gym-inventory.js'
 import { withDumbbells } from '../lib/dumbbells.js'
-import { stampChange, highestStamp } from '../lib/sync-merge.js'
+import { stampChange, highestStamp, mergeStates } from '../lib/sync-merge.js'
 
 const clone = value => JSON.parse(JSON.stringify(value))
 const httpError = (status, data = {}) => Object.assign(new Error(data.error || 'HTTP ' + status), { status, data })
@@ -31,6 +31,7 @@ beforeEach(() => {
   useStore.setState({ S: clone(DEF), user: null, ready: false, sync: { ...fresh } })
 })
 afterEach(() => {
+  vi.useRealTimers()
   localStorage.clear()
   useStore.setState({ S: clone(DEF), user: null, ready: false, sync: { ...fresh } })
 })
@@ -73,4 +74,34 @@ it('a switch made before the pull keeps the list the other device edited at that
     expect(gym(S, 'big').dumbbells.kg.weights).toEqual([10, 20, 30, 40])
     expect(gym(S, 'home').dumbbells.kg.weights).toEqual([5, 10, 15, 20])
   }
+})
+
+it('a switch made on a device whose clock runs behind still keeps the other device’s edit of that gym', () => {
+  let shared = syncGymInventory({
+    ...clone(DEF), unit: 'kg', _ts: 100,
+    dumbbells: { kg: { weights: [5, 10, 15, 20], _ts: 51 } },
+    equipProfiles: [
+      { id: 'home', name: 'Home gym', equipment: ['dumbbell'], accV: 2, _ts: 10 },
+      { id: 'big', name: 'Big gym', equipment: ['dumbbell'], accV: 2, _ts: 11 },
+    ],
+    activeEquipId: 'home',
+  }, null, 1000)
+  shared._ts = stampChange(null, shared, 1000)
+  shared = change(shared, s => { switchGym(s, 'big', 2000) }, 2000)
+  shared = change(shared, s => { s.dumbbells = withDumbbells(s, [10, 20, 30], 2001) }, 2001)
+  shared = change(shared, s => { switchGym(s, 'home', 2100) }, 2100)
+  // The other device edits Big gym's list at 3001; the server has it.
+  let there = change(shared, s => { switchGym(s, 'big', 3000) }, 3000)
+  there = change(there, s => { s.dumbbells = withDumbbells(s, [10, 20, 30, 40], 3001) }, 3001)
+  // This device made a change at 4000 and its clock has since fallen behind that.
+  const local = change(shared, s => { s.restSec = (s.restSec || 60) + 1 }, 4000)
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(1000)
+  useStore.setState({ S: clone(local), user: null, ready: true, sync: { ...fresh } })
+  useStore.getState().update(s => { switchGym(s, 'big') })
+  const A = useStore.getState().S
+  expect(A.dumbbells.kg.weights).toEqual([10, 20, 30])
+  const merged = Object.assign(clone(DEF), mergeStates(A, there))
+  expect(merged.dumbbells.kg.weights).toEqual([10, 20, 30, 40])
+  expect(gym(merged, 'big').dumbbells.kg.weights).toEqual([10, 20, 30, 40])
 })

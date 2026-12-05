@@ -184,6 +184,128 @@ describe.each(Object.keys(KINDS))('a gym switch on a device that has not synced:
     syncGymInventory(turned, null, 4300)
     expect(JSON.stringify(turned)).toBe(JSON.stringify(copy))
   })
+
+  // Entries as they come out of a sync, written by hand: which gym they say they are from, when
+  // they were edited, and their stamp.
+  const lab = (e, stamp, edited, gid) => { e._l = [stamp, edited, gid]; return e }
+  const putTop = (S, v, ts, edited, gid, key) => { K.set(S, v, ts, key); lab(S[kind][key ?? (kind === 'stackWeights' ? 'm1' : 'kg')], ts, edited, gid); return S }
+  const putGym = (S, id, v, ts, edited, gid, key) => { K.set(gym(S, id), v, ts, key); lab(gym(S, id)[kind][key ?? (kind === 'stackWeights' ? 'm1' : 'kg')], ts, edited, gid); return S }
+  const other = K.other
+  // Device A switched to Big gym at 4000 without having pulled: Big gym's list, loaded stale.
+  const atBig = () => change(agreed(K), s => { switchGym(s, 'big', 4000) }, 4000)
+  const emptied = e => known(e, 'big') && editedAt(e) === 0
+
+  it('an entry a device at another gym synced in gives way to this gym’s own, whatever settles it', () => {
+    const S = putTop(clone(atBig()), K.more, 5000, 4900, 'home')
+    const after = idle(S, 6000)
+    expect(top(after)).toEqual(K.big)
+    expect(at(after, 'big')).toEqual(K.big)
+  })
+
+  it('an entry from another gym that this gym has no list for stays as an emptied one, never edited here', () => {
+    const S = putTop(clone(atBig()), K.side, 5000, 4900, 'home', other)
+    const after = idle(S, 6000)
+    expect(entry(after, kind, other)).toBeDefined()
+    expect(emptied(entry(after, kind, other))).toBe(true)
+    expect(emptied(entry(gym(after, 'big'), kind, other))).toBe(true)
+    // The list the other gym had is not this gym's, and this gym's own is as it was.
+    expect(top(after)).toEqual(K.big)
+    expect(at(after, 'big')).toEqual(K.big)
+  })
+
+  it('a merge does not leave another gym’s entry in the working copy: this gym’s own list shows', () => {
+    const base = agreed(K)
+    const A = change(base, s => { K.set(s, K.more, 3500) }, 3500)
+    const B = idle(change(base, s => { switchGym(s, 'big', 3000) }, 3000), 3600)
+    for (const merged of [sync(B, A), sync(A, B)]) {
+      expect(merged.activeEquipId).toBe('big')
+      expect(top(merged)).toEqual(K.big)
+      expect(at(merged, 'big')).toEqual(K.big)
+    }
+  })
+
+  it('a merge keeps another gym’s entry out of the working copy, as an emptied one where this gym has no list', () => {
+    const base = agreed(K)
+    const A = change(base, s => { K.set(s, K.side, 3500, other) }, 3500)
+    const B = idle(change(base, s => { switchGym(s, 'big', 3000) }, 3000), 3600)
+    for (const merged of [sync(B, A), sync(A, B)]) {
+      expect(merged.activeEquipId).toBe('big')
+      expect(emptied(entry(merged, kind, other))).toBe(true)
+      expect(top(merged)).toEqual(K.big)
+    }
+  })
+
+  it('a list loaded stale gives way to the gym’s newer one, and keeps saying when it was edited and where', () => {
+    const S = putGym(clone(atBig()), 'big', K.more, 3001, 3001, 'big')
+    expect(top(S)).toEqual(K.big)
+    const after = idle(S, 6000)
+    expect(top(after)).toEqual(K.more)
+    expect(at(after, 'big')).toEqual(K.more)
+    // What moved into the working copy is still the gym's, edited when it was, under the new stamp.
+    const e = entry(after, kind)
+    expect(known(e, 'big')).toBe(true)
+    expect(editedAt(e)).toBe(3001)
+    expect(entry(gym(after, 'big'), kind)).toEqual(e)
+  })
+
+  it('two copies that say the same edit time are told apart by their stamps, not moved', () => {
+    const S = putGym(clone(atBig()), 'big', K.more, 5000, 2001, 'big')
+    expect(editedAt(entry(S, kind))).toBe(2001)
+    const after = idle(S, 6000)
+    expect(top(after)).toEqual(K.more)
+    expect(at(after, 'big')).toEqual(K.more)
+  })
+
+  it('an entry settling took from the gym’s list into an empty working copy is read as loaded, not edited now', () => {
+    const base = agreed(K)
+    // A sync left an entry from an app without the marker in Home gym's list only (stamp 3000).
+    const S = clone(base)
+    K.set(gym(S, 'home'), K.side, 3000, other)
+    const after = idle(S, 6000)
+    const e = entry(after, kind, other)
+    expect(K.get(after, other)).toEqual(K.side)
+    expect(known(e, 'home')).toBe(true)
+    expect(editedAt(e)).toBe(3000)
+  })
+
+  it('a working copy that only lacks the marker is no reason to rewrite the gym’s list', () => {
+    const S = clone(atBig())
+    delete entry(S, kind)._l
+    const before = clone(gym(S, 'big'))
+    const after = idle(S, 6000)
+    expect(gym(after, 'big')[kind]).toEqual(before[kind])
+    expect(gym(after, 'big')._f?.[kind]).toBe(before._f?.[kind])
+  })
+
+  it('a switch away puts a list loaded stale back as the gym’s newer one, not the stale copy', () => {
+    const S = putGym(clone(atBig()), 'big', K.more, 3001, 3001, 'big')
+    const left = change(S, s => { switchGym(s, 'home', 5000) }, 5000)
+    expect(at(left, 'big')).toEqual(K.more)
+    expect(top(left)).toEqual(K.home)
+  })
+
+  it('a switch away does not give another gym’s entry to the gym being left', () => {
+    let S = putTop(clone(atBig()), K.more, 5000, 4900, 'home')
+    putTop(S, K.side, 5000, 4900, 'home', other)
+    const left = change(S, s => { switchGym(s, 'home', 5100) }, 5100)
+    expect(at(left, 'big')).toEqual(K.big)
+    expect(entry(gym(left, 'big'), kind, other)).toBeUndefined()
+  })
+
+  it('a list is not rewritten for the order of its keys when another entry does need settling', () => {
+    const base = agreed(K)
+    const S = clone(base)
+    // The working copy lists lb before kg, both newer than Home gym's own entries.
+    delete S[kind]
+    K.set(S, K.more, 6000, other)
+    K.set(S, K.big, 6001)
+    for (const e of Object.values(S[kind])) delete e._l
+    const order = Object.keys(S[kind])
+    const after = idle(S, 7000)
+    expect(Object.keys(after[kind])).toEqual(order)
+    expect(at(after, 'home')).toEqual(K.big)
+    expect(at(after, 'home', other)).toEqual(K.more)
+  })
 })
 
 describe('the marker of a gym list entry', () => {
@@ -228,6 +350,30 @@ describe('a gym’s lists at a merge', () => {
     expect(K.get(gym(merged, 'home'), 'm3')).toEqual([1, 2])
     expect(K.get(gym(merged, 'home'), 'm1')).toEqual(K.more)
     expect(K.get(merged, 'm3')).toEqual([1, 2])
+  })
+
+  it('an entry the surviving list never had goes in before any change settles it, if it was edited after the list’s oldest entry', () => {
+    const base = two()
+    // One tab edits m1 at 5060; another, forked before, added m3 at 5050. m2 still dates from 2200.
+    const A = change(base, s => { K.set(s, K.more, 5060) }, 5060)
+    const T = change(base, s => { K.set(s, [1, 2], 5050, 'm3') }, 5050)
+    for (const merged of [sync(A, T), sync(T, A)]) {
+      expect(K.get(gym(merged, 'home'), 'm3')).toEqual([1, 2])
+      expect(K.get(gym(merged, 'home'), 'm1')).toEqual(K.more)
+      expect(K.get(gym(merged, 'home'), 'm2')).toEqual(K.side)
+    }
+  })
+
+  it('an app without the marker that wrote the gym’s list later has it kept as it wrote it', () => {
+    const base = two()
+    // Another device edits m1 and m2 at 5500. An older app then removes m2 at 5600, and its list of
+    // the gym, with no marker, is the later write of that list.
+    const N = change(change(base, s => { K.set(s, K.more, 5500) }, 5500), s => { K.set(s, K.big, 5500, 'm2') }, 5500)
+    const O = oldChange(base, s => { const { m2, ...rest } = s.stackWeights; s.stackWeights = rest }, 5600)
+    for (const merged of [sync(N, O), sync(O, N)]) {
+      expect(K.get(gym(merged, 'home'), 'm1')).toEqual(K.home)
+      expect(K.get(gym(merged, 'home'), 'm2')).toBeUndefined()
+    }
   })
 
   it('an entry a copy from another gym dropped stays out', () => {
@@ -320,6 +466,14 @@ describe('a gym’s first lists are not an edit of it', () => {
     }
   })
 
+  it('the first switch of a profile from before gyms had lists of their own marks the lists of the gym it leaves', () => {
+    const A = change(fresh(), s => { switchGym(s, 'big', 2100) }, 2100)
+    const home = gym(A, 'home').dumbbells.kg
+    expect(known(home, 'home')).toBe(true)
+    expect(editedAt(home)).toBe(fresh().dumbbells.kg._ts)
+    expect(gym(A, 'home').dumbbells.kg.weights).toEqual(K.home)
+  })
+
   it('an entry that never had a stamp gets none from a switch', () => {
     const base = fresh()
     delete base.dumbbells.kg._ts
@@ -355,6 +509,23 @@ describe('a restore that replaces', () => {
     // An edit made after the restore wins.
     const later = change(B, s => { K.set(s, K.side, 6000) }, 6000)
     for (const merged of [sync(R, later), sync(later, R)]) expect(K.get(gym(merged, 'big'))).toEqual(K.side)
+  })
+
+  it('after a backup is merged in while this device stood at another gym, what it brought is the gym in use’s', () => {
+    const base = agreed(K)
+    // This device went to Big gym and added a stack for m2 there; the backup was taken at Home gym.
+    let cur = change(base, s => { switchGym(s, 'big', 3000) }, 3000)
+    cur = change(cur, s => { K.set(s, K.side, 3100, 'm2') }, 3100)
+    const backup = clone(base)
+    // importBackup's "Merge them in" with the backup preferred, then stampRestore.
+    const now = 5000
+    const merged = keepReset(cur, Object.assign(clone(DEF), mergeStates(backup, cur, { prefer: 'a' })))
+    stampRestore(merged, [cur, backup], now)
+    merged._ts = now
+    expect(merged.activeEquipId).toBe('home')
+    expect(known(merged.stackWeights.m2, 'home')).toBe(true)
+    // The next change leaves what was merged in where it is.
+    expect(K.get(idle(merged, 6000), 'm2')).toEqual(K.side)
   })
 
   it('marks what it stamped, and nothing else', () => {
