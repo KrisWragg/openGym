@@ -187,6 +187,11 @@ function levelBars(S, gyms, prev, now) {
   }
 }
 
+// When a gym's first bars were edited: the working copy's time where it says nothing of a gym
+// (from before gyms had bars of their own, an edit was an edit of every gym), never where it is
+// another gym's.
+const firstBars = S => { const t = barsOf(S); return t.gym === undefined ? t.at : 0 }
+
 function settle(S, p, prev, now) {
   for (const k of INV_KEYS) {
     const top = topOf(S, k), own = norm(p[k])
@@ -246,6 +251,8 @@ export function syncGymInventory(S, prev = null, now = Date.now()) {
     for (const p of real) for (const k of INV_KEYS) {
       if (k in p) continue
       p[k] = seed(k, topOf(base, k), p.id, p.id === inUse)
+      // Its first bars are the ones every gym had, edited when they say (as for the lists, seeded).
+      if (k === 'barDefaults') p.barsAt = [now, firstBars(base)]
       // The working copy says the same of the entries it shares with the gym it is of.
       if (p.id === inUse && STAMPED.has(k) && isMap(S[k])) {
         const top = { ...S[k] }
@@ -318,7 +325,11 @@ export function switchGym(S, id, now = Date.now()) {
     // Its first lists (a profile from before gyms had their own) are its own, edited when they say.
     if (!same(back, own)) from[k] = k in from ? back : seed(k, back, from.id, true)
   }
-  for (const k of INV_KEYS) if (!(k in to)) to[k] = seed(k, topOf(S, k), to.id, false)
+  for (const k of INV_KEYS) {
+    if (k in to) continue
+    to[k] = seed(k, topOf(S, k), to.id, false)
+    if (k === 'barDefaults') to.barsAt = [now, firstBars(S)]
+  }
   load(S, to, now)
   S.equipProfiles = gyms
   S.activeEquipId = id
