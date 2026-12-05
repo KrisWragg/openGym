@@ -177,8 +177,9 @@ describe.each(Object.keys(KINDS))('a gym switch on a device that has not synced:
     expect(again).toEqual(merged)
     // The same entries in another order (a merge lists the keys its own way).
     const turned = clone(merged)
-    turned[kind] = Object.fromEntries(Object.entries({ ...turned[kind], zz: { _ts: 1 } }).reverse())
-    gym(turned, 'big')[kind] = { ...gym(turned, 'big')[kind], zz: { _ts: 1 } }
+    const zz = under({ _ts: 1 }, 1, 'big')
+    turned[kind] = Object.fromEntries(Object.entries({ ...turned[kind], zz }).reverse())
+    gym(turned, 'big')[kind] = { ...gym(turned, 'big')[kind], zz }
     const copy = clone(turned)
     syncGymInventory(turned, null, 4300)
     expect(JSON.stringify(turned)).toBe(JSON.stringify(copy))
@@ -298,8 +299,10 @@ describe('a gym’s first lists are not an edit of it', () => {
     const at = fresh().dumbbells.kg._ts
     expect(S.dumbbells.kg).toEqual({ weights: K.home, _ts: at, _l: [at, at, 'home'] })
     expect(gym(S, 'home').dumbbells.kg).toEqual(S.dumbbells.kg)
-    expect(gym(S, 'big').dumbbells.kg).toEqual({ weights: K.home, _ts: at, _l: [at, 0, 'big'] })
-    expect(seeded({ weights: [1] }, 'big')).toEqual({ weights: [1], _ts: 0, _l: [0, 0, 'big'] })
+    // From before gyms had lists of their own, an edit was an edit of every gym: it keeps its time.
+    expect(gym(S, 'big').dumbbells.kg).toEqual({ weights: K.home, _ts: at, _l: [at, at, 'big'] })
+    // One loaded at another gym was never edited at this one.
+    expect(seeded(under({ weights: [1], _ts: 7 }, 9, 'home'), 'big')).toEqual({ weights: [1], _ts: 9, _l: [9, 0, 'big'] })
     expect(adopted({ weights: [1], _ts: 7 }, 'home')).toEqual({ weights: [1], _ts: 7, _l: [7, 7, 'home'] })
   })
 

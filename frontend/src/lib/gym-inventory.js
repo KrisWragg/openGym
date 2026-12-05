@@ -116,7 +116,11 @@ function mark(S, prev, now, gym) {
 // Key by key, the entry edited last; a tie keeps the top-level one.
 function newerByKey(top, prof) {
   const out = { ...clone(prof), ...clone(top) }
-  for (const k of Object.keys(prof)) if (k in top && stampOf(prof[k]) > stampOf(top[k])) out[k] = clone(prof[k])
+  // On a tie the gym's own entry stays where the two say the same: a working copy that only lacks
+  // the marker is no reason to rewrite the gym's list, which would count as an edit of it.
+  for (const k of Object.keys(prof)) {
+    if (k in top && (stampOf(prof[k]) > stampOf(top[k]) || (stampOf(prof[k]) === stampOf(top[k]) && marked(prof[k]) && !marked(top[k]) && sameContent(prof[k], top[k])))) out[k] = clone(prof[k])
+  }
   return out
 }
 
@@ -152,8 +156,11 @@ function level(S, p, prev, now) {
     const was = norm(prev[k])
     let nt = null, no = null
     for (const [key, e] of Object.entries(top)) {
-      if (!marked(e) || stampOf(e) === now || stampOf(e) === stampOf(was[key])) continue
-      const m = under(e, now, e._l[2])
+      if (!isMap(e) || stampOf(e) === now || stampOf(e) === stampOf(was[key])) continue
+      // An entry without a marker that settling took from the gym's list is loaded from it.
+      const mine = !marked(e) && stampOf(e) > 0 && !!p && isMap(p[k]) && same(p[k][key], e)
+      if (!marked(e) && !mine) continue
+      const m = under(e, now, mine ? p.id : e._l[2])
       ;(nt ||= { ...top })[key] = m
       if (p && isMap(p[k]) && sameContent(p[k][key], m)) (no ||= { ...p[k] })[key] = clone(m)
     }
@@ -274,7 +281,8 @@ export function switchGym(S, id, now = Date.now()) {
       if (foreign(top[key], from.id)) { if (key in own) back[key] = clone(own[key]); else delete back[key] }
       else if (known(top[key], from.id) && known(own[key], from.id) && editedAt(own[key]) > editedAt(top[key])) back[key] = clone(own[key])
     }
-    if (!same(back, own)) from[k] = back
+    // Its first lists (a profile from before gyms had their own) are its own, edited when they say.
+    if (!same(back, own)) from[k] = k in from ? back : seed(k, back, from.id, true)
   }
   for (const k of INV_KEYS) if (!(k in to)) to[k] = seed(k, topOf(S, k), to.id, false)
   load(S, to, now)

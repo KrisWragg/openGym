@@ -86,7 +86,7 @@ import { mergePrizes } from './prizes.js'
 import { mergeChallenges } from './challenges.js'
 import { mergeDay, dailyModeOf, settleAll } from './weigh-ins.js'
 import { applyExerciseMerges } from './exercise-merge.js'
-import { mergeGymLists, markRestored } from './gym-marker.js'
+import { mergeGymLists, markRestored, ownTop } from './gym-marker.js'
 
 const clone = o => JSON.parse(JSON.stringify(o))
 const list = v => (Array.isArray(v) ? v : [])
@@ -1071,6 +1071,7 @@ export function stampRestore(next, others = [], now = Date.now()) {
   ed[ORDER_KEY] = now
   next.edited = ed
   for (const f of ['routines', 'customEx']) for (const x of list(next[f])) if (x && typeof x === 'object') x._ts = now
+  ownTop(next)
   return next
 }
 

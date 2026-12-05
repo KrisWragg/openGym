@@ -40,8 +40,27 @@ export const under = (e, at, gym) => ({ ...clone(bare(e)), _ts: at, _l: [at, edi
 
 /** The entry as the gym it has always been at takes it over: its own, edited when its stamp says. */
 export const adopted = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf(e), _l: [stampOf(e), stampOf(e), gym] } : clone(e))
-/** The entry as a gym starts with it: the lists in use when it had none, which nobody edited there. */
-export const seeded = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf(e), _l: [stampOf(e), 0, gym] } : clone(e))
+/**
+ * The entry as a gym starts with it: the lists in use when it had none. One that says where it is
+ * from was never edited at this gym. One that says nothing is from before gyms had lists of their
+ * own, when an edit was an edit of every gym: it keeps its time.
+ */
+export const seeded = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf(e), _l: [stampOf(e), marked(e) ? 0 : stampOf(e), gym] } : clone(e))
+
+/**
+ * After a restore (sync-merge.js stampRestore): the working copy is the list of the gym in use,
+ * whatever gym its entries were loaded at. A backup merged in while this device stood at another
+ * gym joins the two working copies, and what the user is then shown is that gym's list, as it was
+ * before the entries said where they were from. Mutates `S`.
+ */
+export function ownTop(S) {
+  const g = S?.invGym != null ? S.invGym : S?.activeEquipId
+  if (g != null) for (const k of MARKED) {
+    if (!isMap(S[k])) continue
+    for (const [key, e] of Object.entries(S[k])) if (foreign(e, g)) S[k][key] = { ...e, _l: [e._l[0], e._l[1], g] }
+  }
+  return S
+}
 
 /**
  * After a restore that replaces (sync-merge.js stampReplace, which stamps what differs with `now`):
