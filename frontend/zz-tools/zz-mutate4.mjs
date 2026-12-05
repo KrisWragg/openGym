@@ -82,7 +82,7 @@ const M = [
   ['G31 bars merge: the other side’s bars need not say', GM, "if (!o || !gymBarsSaid(o) || !('barDefaults' in o)) continue", "if (!o || !('barDefaults' in o)) continue"],
   ['G32 bars merge: entry never goes back', GM, "if (gymBarsAt(o) > gymBarsAt(q) && !sameBars(o.barDefaults, q.barDefaults)) q =", "if (false) q ="],
   ['G33 bars merge: the earlier-edited bars go back', GM, "if (gymBarsAt(o) > gymBarsAt(q) && !sameBars", "if (gymBarsAt(o) < gymBarsAt(q) && !sameBars"],
-  ['G34 bars merge: back without comparing contents', GM, "gymBarsAt(o) > gymBarsAt(q) && !sameBars(o.barDefaults, q.barDefaults)", "gymBarsAt(o) > gymBarsAt(q)"],
+  ['G34 bars merge: the same bars edited later keep the earlier time', GM, "if (gymBarsAt(o) > gymBarsAt(q)) q =", "if (gymBarsAt(o) > gymBarsAt(q) && !sameBars(o.barDefaults, q.barDefaults)) q ="],
   ['G35 bars merge: back with no marker', GM, "barDefaults: clone(o.barDefaults), barsAt: [gymBarStamp(p), gymBarsAt(o)] }", "barDefaults: clone(o.barDefaults) }"],
   ['G36 bars merge: back with the other’s stamp in the marker', GM, "barsAt: [gymBarStamp(p), gymBarsAt(o)] }", "barsAt: [gymBarStamp(o), gymBarsAt(o)] }"],
   ['G37 bars merge: working copy not healed', GM, "  if (top && top.gym !== undefined && !sameBars(out.barDefaults, g.barDefaults) &&", "  if (false && top && top.gym !== undefined && !sameBars(out.barDefaults, g.barDefaults) &&"],
