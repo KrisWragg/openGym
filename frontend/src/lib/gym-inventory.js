@@ -260,7 +260,9 @@ export function keepGymStamps(S, prev) {
   if (!same(gyms, S.equipProfiles)) S.equipProfiles = gyms
   const at = Number(S.edited?.invGym) || 0
   if (!prev || S.invGym == null || S.invGym === prev.invGym || !at) return S
-  if (prev.invGym != null) {
+  // A switch, also as the first change after the update: the gym that was active is another one.
+  const from = prev.invGym != null ? prev.invGym : prev.activeEquipId
+  if (from != null && from !== S.invGym) {
     if (S.edited.barDefaults !== at) S.edited = { ...S.edited, barDefaults: at }
     return S
   }
@@ -297,15 +299,20 @@ export function settleGyms(S, now = Date.now()) {
  * an edit of the same time. So a list another device loaded at another gym before the restore does
  * not come in under the restored gym, and an older edit of the gym on another device does not take
  * the restore back. A backup from before 1.4.4 names no gym and is left to the first change.
+ * `backup` is the backup when `S` is a merge of it with other copies: the lists restored are the
+ * backup's own, and what the merge put beside them (a stack of the gym this device was at) is not
+ * stamped as the restored gym's.
  * Mutates and returns `S`.
  */
-export function restoreGym(S, now) {
+export function restoreGym(S, now, backup = null) {
   if (!S || typeof S !== 'object' || S.invGym == null) return S
   const gyms = clone(list(S.equipProfiles))
   const p = gyms.find(g => g && g.id === S.invGym)
   if (!p) return S
+  const from = backup && backup.invGym === S.invGym ? backup : S
   for (const k of INV_KEYS) {
-    const top = restamp(k, topOf(S, k), now)
+    const lists = STAMPED.has(k) ? topOf(from, k) : topOf(S, k)
+    const top = restamp(k, lists, now)
     setTop(S, k, top)
     p[k] = clone(top)
     stampField(p, k, now)

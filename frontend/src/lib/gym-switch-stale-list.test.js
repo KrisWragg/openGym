@@ -567,6 +567,77 @@ describe('settling the two copies key by key', () => {
   })
 })
 
+// A machine only one gym has: its stack is an entry the other gym's list lacks.
+describe('a stack only one gym has', () => {
+  const stack = (S, id) => (id ? gym(S, id) : S).stackWeights?.m1?.weights || []
+  // Home gym has a stack for m1 and is active; Big gym has none.
+  function homeHasM1() {
+    const start = { ...clone(DEF), unit: 'kg', _ts: 100, equipProfiles: [
+      { id: 'home', name: 'Home gym', equipment: [], accV: 2, _ts: 10 },
+      { id: 'big', name: 'Big gym', equipment: [], accV: 2, _ts: 11 },
+    ], activeEquipId: 'home' }
+    let S = syncGymInventory(start, null, 1000)
+    S._ts = stampChange(null, S, 1000)
+    S = change(S, s => { s.restSec = 61 }, 1100)
+    return change(S, s => { s.stackWeights = { m1: { unit: 'kg', weights: [5, 10], _ts: 2000 } } }, 2000)
+  }
+
+  it('added at the gym on another device still arrives when this one switches to it late', () => {
+    const base = homeHasM1()
+    let B = change(base, s => { switchGym(s, 'big', 3000) }, 3000)
+    B = change(B, s => { s.stackWeights = { ...s.stackWeights, m1: { unit: 'kg', weights: [20, 40], _ts: 3001 } } }, 3001)
+    const A = change(base, s => { switchGym(s, 'big', 4000) }, 4000)
+    for (const merged of [sync(A, B), sync(B, A)]) {
+      expect(stack(merged)).toEqual([20, 40])
+      expect(stack(merged, 'big')).toEqual([20, 40])
+      expect(stack(merged, 'home')).toEqual([5, 10])
+    }
+  })
+
+  it.each([['this device', false], ['the account', true]])('is not restored into the backup’s gym with a backup merged into %s’s copy', (_what, server) => {
+    // The backup: Home gym, before it had the stack. Since then m1 was added at Big gym, in use now.
+    const start = homeHasM1()
+    const backup = change(start, s => { s.stackWeights = { m1: { _ts: 2100 } } }, 2100)
+    let cur = change(backup, s => { switchGym(s, 'big', 3000) }, 3000)
+    cur = change(cur, s => { s.stackWeights = { ...s.stackWeights, m1: { unit: 'kg', weights: [20, 40], _ts: 3001 } } }, 3001)
+    const next = clone(backup)
+    delete next.stackWeights.m1
+    delete gym(next, 'home').stackWeights.m1
+    const merged = mergeStates(next, cur, { prefer: 'a' })
+    stampRestore(merged, server ? [cur, cur, next] : [cur, next], 5000)
+    expect(stack(merged)).toEqual([20, 40])
+    restoreGym(merged, 5000, next)
+    merged._ts = 5000
+    expect(merged.invGym).toBe('home')
+    expect(stack(merged)).toEqual([])
+    expect(stack(merged, 'home')).toEqual([])
+    expect(gym(merged, 'home')._f.stackWeights).toBe(5000)
+  })
+})
+
+describe('the first change after the update from 1.4.3 is a switch', () => {
+  const K = KINDS.dumbbells
+  it('loads the gym like any switch, so another device’s edit of it stays', () => {
+    const start = { ...clone(DEF), unit: 'kg', _ts: 100, equipProfiles: [
+      { id: 'home', name: 'Home gym', equipment: ['dumbbell'], accV: 2, _ts: 10 }, { id: 'big', name: 'Big gym', equipment: ['dumbbell'], accV: 2, _ts: 11 },
+    ], activeEquipId: 'home' }
+    K.set(start, K.big, 51)
+    start._ts = stampChange(null, start, 1000)
+    // B updated first, went to Big gym and edited its list at 3001.
+    let B = change(start, s => { s.restSec = 75 }, 2000)
+    B = change(B, s => { switchGym(s, 'big', 3000) }, 3000)
+    B = change(B, s => { K.set(s, K.more, 3001) }, 3001)
+    // A has seen none of that. Its first change after the update is the switch to Big gym.
+    const A = change(start, s => { switchGym(s, 'big', 4000) }, 4000)
+    expect(A.edited.invGym).toBe(4000)
+    expect(A.dumbbells.kg._ts).toBe(4000)
+    for (const merged of [sync(A, B), sync(B, A)]) {
+      expect(K.get(merged)).toEqual(K.more)
+      expect(K.get(gym(merged, 'big'))).toEqual(K.more)
+    }
+  })
+})
+
 describe('a copy written by 1.4.4 to 1.4.6', () => {
   // Those apps stamp both copies with the switch's time, as this one does.
   it('is left as it is: the same lists under the same stamps settle to nothing', () => {

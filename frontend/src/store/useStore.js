@@ -1751,7 +1751,7 @@ export const useStore = create((set, get) => {
       if (mergeWith?.device && !uid) {
         const merged = keepReset(cur, Object.assign(clone(DEF), mergeStates(next, cur, { prefer: 'a' })))
         stampRestore(merged, [cur, next], now)
-        restoreGym(merged, now)
+        restoreGym(merged, now, next)
         merged._ts = now
         merged.active = carryActive({ unit: next.unit, active: running }, merged)
         persist(merged, false)
@@ -1774,7 +1774,7 @@ export const useStore = create((set, get) => {
       // holds stays, as it does on a replace.
       const merged = keepReset(others, keepReset(cur, Object.assign(clone(DEF), mergeStates(next, others, { prefer: 'a' }))))
       stampRestore(merged, [cur, mergeWith.state, next], now)
-      restoreGym(merged, now)
+      restoreGym(merged, now, next)
       merged._ts = now
       merged.active = carryActive({ unit: next.unit, active: running }, merged)
       persist(merged, true)
