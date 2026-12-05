@@ -63,6 +63,7 @@ it('fuzz', () => {
       const actions = gen(seed, cfg)
       const c = compare(cfg, actions, seed, HW)
       count[c.cls]++
+      if (process.env.LIST && (c.cls === 'regression' || c.cls === 'mixed')) say('SEED', name, seed, c.cls, c.mirror ? 'mirror' : 'clean', JSON.stringify(c.onlyHead), 'main-only', JSON.stringify(c.onlyMain))
       if (!c.mirror) { clean.n++; clean[c.cls]++ }
       for (const x of c.h.fails) if (INV(x)) inv[x.split('|')[0]] = (inv[x.split('|')[0]] || 0) + 1
       if (c.onlyHead.length && !c.mirror) { reg.push(seed); const kinds = new Set(c.onlyHead.map(x => x.split('|')[0])); for (const k of kinds) regKinds[k] = (regKinds[k] || 0) + 1 }
