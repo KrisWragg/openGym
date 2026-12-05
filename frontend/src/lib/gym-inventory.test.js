@@ -111,7 +111,8 @@ describe('switching gyms', () => {
     const S = clone(prev)
     S.dumbbells = { kg: { weights: [5, 10], _ts: 6000 } }
     syncGymInventory(S, prev, 6001)
-    expect(gym(S, 'home').dumbbells).toEqual({ kg: { weights: [5, 10], _ts: 6000 } })
+    // The edit takes the change's time and says so, with the gym it was made at (lib/gym-marker.js).
+    expect(gym(S, 'home').dumbbells).toEqual({ kg: { weights: [5, 10], _ts: 6001, _l: [6001, 6001, 'home'] } })
     expect(gym(S, 'big').dumbbells.kg.weights).toEqual([5, 10, 15, 20])
   })
 
@@ -196,7 +197,7 @@ describe('older apps', () => {
     theirs._ts = 2500
     const merged = mergeStates(mine, theirs)
     expect(gym(merged, 'home').name).toBe('Garage')
-    expect(gym(merged, 'big').plates.kg).toEqual({ 25: 2, _ts: 2001 })
+    expect(gym(merged, 'big').plates.kg).toEqual({ 25: 2, _ts: 2002, _l: [2002, 2002, 'big'] })
     for (const k of INV_KEYS) expect(k in gym(merged, 'home'), k).toBe(true)
     expect(merged.invGym).toBe('big')
   })

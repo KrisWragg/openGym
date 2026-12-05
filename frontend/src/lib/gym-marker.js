@@ -38,11 +38,38 @@ export const sameContent = (a, b) => JSON.stringify(bare(a)) === JSON.stringify(
 /** The entry as gym `gym`'s under stamp `at`, still saying when its content was edited. */
 export const under = (e, at, gym) => ({ ...clone(bare(e)), _ts: at, _l: [at, editedAt(e), gym] })
 
+/** The entry as the gym it has always been at takes it over: its own, edited when its stamp says. */
+export const adopted = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf(e), _l: [stampOf(e), stampOf(e), gym] } : clone(e))
+/** The entry as a gym starts with it: the lists in use when it had none, which nobody edited there. */
+export const seeded = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf(e), _l: [stampOf(e), 0, gym] } : clone(e))
+
+/**
+ * After a restore that replaces (sync-merge.js stampReplace, which stamps what differs with `now`):
+ * a gym's list the restore put back is edited now, entry by entry, and so are the entries of the
+ * working copy it stamped. An edit made before the restore then stays out, one made after it wins.
+ * Mutates `S`.
+ */
+export function markRestored(S, now) {
+  for (const p of list(S?.equipProfiles)) {
+    if (!p || p.id == null) continue
+    for (const k of MARKED) {
+      if (!isMap(p[k]) || Number(p._f?.[k]) !== now) continue
+      p[k] = Object.fromEntries(Object.entries(p[k]).map(([key, e]) => [key, isMap(e) && e._ts != null ? { ...bare(e), _ts: now, _l: [now, now, p.id] } : e]))
+    }
+  }
+  const g = S?.invGym != null ? S.invGym : S?.activeEquipId
+  if (g != null) for (const k of MARKED) {
+    if (!isMap(S[k])) continue
+    for (const [key, e] of Object.entries(S[k])) if (isMap(e) && stampOf(e) === now && !marked(e)) S[k][key] = { ...bare(e), _ts: now, _l: [now, now, g] }
+  }
+  return S
+}
+
 /**
  * After two copies merged into `out` (sync-merge.js mergeStates): a gym's list is one field of its
  * profile and came whole from the copy that wrote the field last, which a switch does too, and the
- * first change after the update (it gives every gym the lists in use). Entry by entry, one that
- * says it was edited at this gym, later than the entry that came through, takes its place. Then the working copy of the gym in use: an entry that says it is another gym's gives
+ * first change after the update (it gives every gym the lists in use). Entry by entry, where both
+ * copies hold one that says it is this gym's, the one edited last stays. Then the working copy of the gym in use: an entry that says it is another gym's gives
  * way to this gym's (or goes, where this gym has none), and one loaded stale to the gym's newer
  * one. Mutates `out`.
  */
@@ -58,18 +85,23 @@ export function mergeGymLists(out, a, b) {
     for (const k of MARKED) {
       if (!isMap(p[k])) continue
       let m = null
-      // An entry the list that came through does not hold at all: a copy from another gym
-      // replaces the whole list, and so drops entries. Every entry of the list is as old as that
-      // or newer, so one edited at this gym after the oldest of them was not dropped by it, and
-      // goes in. One from before stays out, as it always did.
-      const all = Object.values(p[k])
-      const last = all.length ? Math.min(...all.map(editedAt)) : Number(p._f?.[k]) || 0
+      // An entry the list that came through does not hold at all: was it dropped (a copy from
+      // another gym and a restore replace the whole list), or did that copy never see it? A list
+      // replaced whole is as old as the replacement in every entry, so an entry edited at this gym
+      // after the oldest of them was not dropped by it, and goes in. That reading needs the list to
+      // account for the field's own time: where the field was written later than any entry says
+      // (an app without the marker restored it, or gave the gym its first lists), nothing goes in,
+      // as before.
+      const all = Object.values(p[k]).filter(e => isMap(e) && e._ts != null)
+      const field = Number(p._f?.[k]) || 0
+      const told = all.length && (all.every(e => known(e, p.id)) || Math.max(...all.map(stampOf)) >= field)
+      const last = told ? Math.min(...all.map(editedAt)) : Math.max(field, ...all.map(editedAt))
       for (const side of [x, y]) {
         if (!isMap(side[k])) continue
         for (const [key, e] of Object.entries(side[k])) {
           if (!known(e, p.id)) continue
           const list = m || p[k]
-          if (key in list ? editedAt(e) > editedAt(list[key]) : !(key in p[k]) && editedAt(e) > last) (m ||= { ...p[k] })[key] = clone(e)
+          if (key in list ? known(list[key], p.id) && editedAt(e) > editedAt(list[key]) : !(key in p[k]) && editedAt(e) > last) (m ||= { ...p[k] })[key] = clone(e)
         }
       }
       if (m) q = { ...q, [k]: m }

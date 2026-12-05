@@ -33,7 +33,7 @@ import { t } from './i18n-core.js'
 import { dropGrid } from './plates.js'
 import { exConverted } from './ex-unit.js'
 import { modeOf } from './history.js'
-import { MARKED, marked, known, foreign, editedAt, bare, sameContent, under } from './gym-marker.js'
+import { MARKED, marked, known, foreign, editedAt, bare, sameContent, under, seeded, adopted } from './gym-marker.js'
 
 export const INV_KEYS = ['plates', 'dumbbells', 'barDefaults', 'stackWeights']
 // The fields whose entries carry their own `_ts` (per unit, per exercise).
@@ -69,6 +69,17 @@ function restamp(k, v, now) {
   if (!STAMPED.has(k)) return clone(v)
   const out = {}
   for (const [key, e] of Object.entries(v)) out[key] = isMap(e) && '_ts' in e ? { ...clone(bare(e)), _ts: now } : clone(e)
+  return out
+}
+
+// The lists a gym starts with when it has none: the ones in use (the migration on update, a gym an
+// older app made). At the gym they are in use at, they are its lists, edited when their stamps
+// say. At any other they are a start nobody edited there. Either way the entries say so (#1723):
+// a gym's first lists are not an edit of it, and must not outvote one made on another device.
+function seed(k, v, gym, mine) {
+  if (!STAMPED.has(k)) return clone(v)
+  const out = {}
+  for (const [key, e] of Object.entries(v)) out[key] = mine ? adopted(e, gym) : seeded(e, gym)
   return out
 }
 
@@ -197,7 +208,17 @@ export function syncGymInventory(S, prev = null, now = Date.now()) {
     // The migration copies the lists as they were before this change: one made in it (the first
     // edit after the update) is the active gym's alone, and settle hands it over below.
     const base = prev && typeof prev === 'object' ? prev : S
-    for (const p of real) for (const k of INV_KEYS) if (!(k in p)) p[k] = clone(topOf(base, k))
+    const inUse = S.invGym != null ? S.invGym : S.activeEquipId
+    for (const p of real) for (const k of INV_KEYS) {
+      if (k in p) continue
+      p[k] = seed(k, topOf(base, k), p.id, p.id === inUse)
+      // The working copy says the same of the entries it shares with the gym it is of.
+      if (p.id === inUse && STAMPED.has(k) && isMap(S[k])) {
+        const top = { ...S[k] }
+        for (const [key, e] of Object.entries(top)) if (isMap(e) && !marked(e) && same(e, norm(base[k])[key])) top[key] = adopted(e, p.id)
+        S[k] = top
+      }
+    }
     const A = real.find(p => p.id === S.activeEquipId) || null
     const owner = S.invGym != null ? real.find(p => p.id === S.invGym) || null : null
     if (prev && typeof prev === 'object') mark(S, prev, now, S.invGym != null ? S.invGym : S.activeEquipId)
@@ -253,7 +274,7 @@ export function switchGym(S, id, now = Date.now()) {
     }
     if (!same(back, own)) from[k] = back
   }
-  for (const k of INV_KEYS) if (!(k in to)) to[k] = clone(topOf(S, k))
+  for (const k of INV_KEYS) if (!(k in to)) to[k] = seed(k, topOf(S, k), to.id, false)
   load(S, to, now)
   S.equipProfiles = gyms
   S.activeEquipId = id
