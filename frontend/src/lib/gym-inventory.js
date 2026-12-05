@@ -33,7 +33,7 @@ import { t } from './i18n-core.js'
 import { dropGrid } from './plates.js'
 import { exConverted } from './ex-unit.js'
 import { modeOf } from './history.js'
-import { MARKED, marked, known, foreign, editedAt, bare, sameContent, under, seeded, adopted } from './gym-marker.js'
+import { MARKED, marked, known, foreign, editedAt, bare, sameContent, under, seeded, adopted, gone } from './gym-marker.js'
 
 export const INV_KEYS = ['plates', 'dumbbells', 'barDefaults', 'stackWeights']
 // The fields whose entries carry their own `_ts` (per unit, per exercise).
@@ -130,7 +130,7 @@ function newerByKey(top, prof) {
 // are this gym's, the one edited last stays, whatever a switch stamped the other since. `rest` is
 // what the rule from before the marker makes of the two (the newer stamp, or the working copy after
 // an edit) and stays for every other entry.
-function settleMarked(top, own, was, now, gym, rest) {
+function settleMarked(k, top, own, was, now, gym, rest) {
   for (const key of new Set([...Object.keys(top), ...Object.keys(own)])) {
     const te = top[key], oe = own[key]
     if (!(key in top) || (was && !same(was[key], te))) continue
@@ -138,7 +138,7 @@ function settleMarked(top, own, was, now, gym, rest) {
     const both = e => { rest.top[key] = under(e, stampOf(te) >= stampOf(oe) ? stampOf(te) : now, gym); rest.own[key] = clone(rest.top[key]) }
     if (foreign(te, gym)) {
       if (key in own) both(oe)
-      else { delete rest.top[key]; delete rest.own[key] }
+      else { rest.top[key] = gone(k, key, te, gym); rest.own[key] = clone(rest.top[key]) }
     } else if (known(te, gym) && known(oe, gym) && editedAt(te) !== editedAt(oe)) {
       both(editedAt(oe) > editedAt(te) ? oe : te)
     }
@@ -178,7 +178,7 @@ function settle(S, p, prev, now) {
     const edited = !!was && !alike(was, top)
     if (STAMPED.has(k)) {
       const all = edited ? clone(top) : newerByKey(top, own)
-      const m = settleMarked(top, own, edited ? was : null, now, p.id, { top: clone(all), own: clone(all) })
+      const m = settleMarked(k, top, own, edited ? was : null, now, p.id, { top: clone(all), own: clone(all) })
       if (!alike(m.own, own)) p[k] = m.own
       if (!alike(m.top, top)) setTop(S, k, m.top)
       continue

@@ -38,6 +38,14 @@ export const sameContent = (a, b) => JSON.stringify(bare(a)) === JSON.stringify(
 /** The entry as gym `gym`'s under stamp `at`, still saying when its content was edited. */
 export const under = (e, at, gym) => ({ ...clone(bare(e)), _ts: at, _l: [at, editedAt(e), gym] })
 
+/**
+ * Another gym's entry in the working copy of a gym that has none under that key: it stays as an
+ * emptied one, the form the app itself writes for "none listed" (lib/dumbbells.js, lib/plates.js),
+ * never edited here. Taking the key out would let an older copy of it come back with the next
+ * sync, since nothing records it gone.
+ */
+export const gone = (k, key, e, gym) => ({ ...(k !== 'dumbbells' ? {} : key === 'none' ? { on: false } : { weights: [] }), _ts: stampOf(e), _l: [stampOf(e), 0, gym] })
+
 /** The entry as the gym it has always been at takes it over: its own, edited when its stamp says. */
 export const adopted = (e, gym) => (isMap(e) ? { ...clone(bare(e)), _ts: stampOf(e), _l: [stampOf(e), stampOf(e), gym] } : clone(e))
 /**
@@ -136,7 +144,7 @@ export function mergeGymLists(out, a, b) {
       if (foreign(top, g.id)) {
         m ||= { ...out[k] }
         if (key in g[k]) m[key] = under(own, Math.max(stampOf(own), stampOf(top)), g.id)
-        else delete m[key]
+        else m[key] = gone(k, key, top, g.id)
       } else if (known(top, g.id) && known(own, g.id) && editedAt(own) > editedAt(top)) {
         (m ||= { ...out[k] })[key] = under(own, Math.max(stampOf(own), stampOf(top)), g.id)
       }
