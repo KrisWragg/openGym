@@ -89,7 +89,9 @@ function seed(k, v, gym, mine) {
 function loaded(k, v, now, gym) {
   if (!STAMPED.has(k)) return clone(v)
   const out = {}
-  for (const [key, e] of Object.entries(v)) out[key] = isMap(e) && '_ts' in e ? under(e, now, gym) : clone(e)
+  // An entry that never had a stamp (one from before stamps, which a gym's first lists write as 0)
+  // gets none from a switch either, as before: it stays the oldest there is.
+  for (const [key, e] of Object.entries(v)) out[key] = isMap(e) && '_ts' in e && stampOf(e) > 0 ? under(e, now, gym) : clone(e)
   return out
 }
 

@@ -38,11 +38,16 @@ describe('the migration', () => {
   it('copies the inventories into every profile and changes nothing anyone sees', () => {
     const old = before()
     const S = migrated()
+    // The same lists everywhere; an entry now also says when it was edited and at which gym
+    // (lib/gym-marker.js): where it is in use, when its stamp says; at the other gym, never.
+    const plain = v => JSON.parse(JSON.stringify(v ?? null, (key, val) => (key === '_l' ? undefined : val)))
     for (const k of INV_KEYS) {
-      expect(S[k], k).toEqual(old[k])
-      expect(gym(S, 'home')[k], k).toEqual(old[k])
-      expect(gym(S, 'big')[k], k).toEqual(old[k])
+      expect(plain(S[k]), k).toEqual(old[k])
+      expect(gym(S, 'home')[k], k).toEqual(S[k])
+      expect(plain(gym(S, 'big')[k]), k).toEqual(old[k])
     }
+    expect(S.dumbbells.kg._l).toEqual([S.dumbbells.kg._ts, S.dumbbells.kg._ts, 'home'])
+    expect(gym(S, 'big').dumbbells.kg._l).toEqual([S.dumbbells.kg._ts, 0, 'big'])
     expect(S.invGym).toBe('home')
     expect(inventoryFor(S)).toEqual(inventoryFor(old))
     expect(dumbbellsOf(S)).toEqual([5, 10, 15, 20])

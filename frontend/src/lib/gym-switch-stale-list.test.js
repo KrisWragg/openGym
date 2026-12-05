@@ -7,8 +7,8 @@
 import { describe, expect, it } from 'vitest'
 import { DEF } from '../store/useStore.js'
 import { syncGymInventory, switchGym, copyInventory } from './gym-inventory.js'
-import { marked, known, foreign, editedAt, under, mergeGymLists } from './gym-marker.js'
-import { mergeStates, stampChange, highestStamp } from './sync-merge.js'
+import { marked, known, foreign, editedAt, under, seeded, adopted, mergeGymLists, markRestored } from './gym-marker.js'
+import { mergeStates, stampChange, stampRestore, stampReplace, highestStamp, keepReset } from './sync-merge.js'
 
 const clone = o => JSON.parse(JSON.stringify(o))
 const gym = (S, id) => S.equipProfiles.find(p => p.id === id)
@@ -277,5 +277,91 @@ describe('giving the working copy back at a switch', () => {
     const A = change(base, s => { K.set(s, K.side, 4000); switchGym(s, 'big', 4000) }, 4000)
     expect(K.get(gym(A, 'home'))).toEqual(K.side)
     expect(K.get(A)).toEqual(K.big)
+  })
+})
+
+describe('a gym’s first lists are not an edit of it', () => {
+  const K = KINDS.dumbbells
+  // Two gyms from before 1.4.4: no lists of their own yet, Home gym in use.
+  const fresh = () => {
+    const S = { ...clone(DEF), unit: 'kg', _ts: 100, equipProfiles: [
+      { id: 'home', name: 'Home gym', equipment: ['dumbbell'], accV: 2, _ts: 10 },
+      { id: 'big', name: 'Big gym', equipment: ['dumbbell'], accV: 2, _ts: 11 },
+    ], activeEquipId: 'home' }
+    K.set(S, K.home, 51)
+    S._ts = stampChange(null, S, 500)
+    return S
+  }
+
+  it('says so on the entries: the gym in use takes its lists over, the other starts with them', () => {
+    const S = idle(fresh(), 1000)
+    const at = fresh().dumbbells.kg._ts
+    expect(S.dumbbells.kg).toEqual({ weights: K.home, _ts: at, _l: [at, at, 'home'] })
+    expect(gym(S, 'home').dumbbells.kg).toEqual(S.dumbbells.kg)
+    expect(gym(S, 'big').dumbbells.kg).toEqual({ weights: K.home, _ts: at, _l: [at, 0, 'big'] })
+    expect(seeded({ weights: [1] }, 'big')).toEqual({ weights: [1], _ts: 0, _l: [0, 0, 'big'] })
+    expect(adopted({ weights: [1], _ts: 7 }, 'home')).toEqual({ weights: [1], _ts: 7, _l: [7, 7, 'home'] })
+  })
+
+  it('a device that updates later does not put them over an edit made at either gym', () => {
+    const base = fresh()
+    // A updates first, edits Home gym's list, then Big gym's.
+    let A = change(base, s => { K.set(s, K.more, 2000) }, 2000)
+    A = change(A, s => { switchGym(s, 'big', 2100) }, 2100)
+    A = change(A, s => { K.set(s, K.big, 2200) }, 2200)
+    // C makes its first change after the update later still, having seen none of that.
+    const C = idle(base, 3000)
+    for (const merged of [sync(C, A), sync(A, C)]) {
+      expect(K.get(gym(merged, 'home'))).toEqual(K.more)
+      expect(K.get(gym(merged, 'big'))).toEqual(K.big)
+    }
+  })
+
+  it('an entry that never had a stamp gets none from a switch', () => {
+    const base = fresh()
+    delete base.dumbbells.kg._ts
+    let S = idle(base, 1000)
+    S = change(S, s => { switchGym(s, 'big', 2000) }, 2000)
+    expect(S.dumbbells.kg._ts).toBe(0)
+    expect(gym(S, 'big').dumbbells.kg._ts).toBe(0)
+  })
+})
+
+describe('a restore that replaces', () => {
+  const K = KINDS.stackWeights
+  // importBackup's replace path (useStore): the backup, stamped as chosen now.
+  const restore = (cur, backup, wall) => {
+    const now = Math.max(wall, highestStamp(cur) + 1, highestStamp(backup) + 1)
+    const next = Object.assign(clone(DEF), clone(backup))
+    stampRestore(next, [cur], now)
+    stampReplace(next, [cur], now)
+    next._ts = now
+    return keepReset(cur, next)
+  }
+
+  it('keeps its list at the gym over an edit made before it on another device, and loses to one made after', () => {
+    const base = agreed(K)
+    const backup = clone(base)
+    // B edits Big gym's stack after the backup was taken; everyone has it.
+    let B = change(base, s => { switchGym(s, 'big', 3000) }, 3000)
+    B = change(B, s => { K.set(s, K.more, 3001) }, 3001)
+    // A restores the backup, then meets B's copy, which still holds the edit.
+    const R = restore(clone(B), backup, 5000)
+    expect(K.get(gym(R, 'big'))).toEqual(K.big)
+    for (const merged of [sync(R, B), sync(B, R)]) expect(K.get(gym(merged, 'big'))).toEqual(K.big)
+    // An edit made after the restore wins.
+    const later = change(B, s => { K.set(s, K.side, 6000) }, 6000)
+    for (const merged of [sync(R, later), sync(later, R)]) expect(K.get(gym(merged, 'big'))).toEqual(K.side)
+  })
+
+  it('marks what it stamped, and nothing else', () => {
+    const S = { invGym: 'home', stackWeights: { m1: { weights: [1], _ts: 50 }, m2: { weights: [2], _ts: 9 } }, equipProfiles: [
+      { id: 'home', stackWeights: { m1: { weights: [1], _ts: 7 } }, plates: { kg: { 20: 1, _ts: 7 } }, _f: { stackWeights: 50, plates: 8 } },
+    ] }
+    markRestored(S, 50)
+    expect(S.stackWeights.m1).toEqual({ weights: [1], _ts: 50, _l: [50, 50, 'home'] })
+    expect(S.stackWeights.m2).toEqual({ weights: [2], _ts: 9 })
+    expect(S.equipProfiles[0].stackWeights.m1).toEqual({ weights: [1], _ts: 50, _l: [50, 50, 'home'] })
+    expect(S.equipProfiles[0].plates.kg).toEqual({ 20: 1, _ts: 7 })
   })
 })
