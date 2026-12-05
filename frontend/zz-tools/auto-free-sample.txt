@@ -1,0 +1,405 @@
+### 3 free core1coarse 815
+mirror true class regression onlyHead ["LOST|g1|barDefaults|all"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|barDefaults|all got 24 want 0"]
+steps 0:switch.1 1:edit.2 2:edit.1 3:sync.0 4:edit.1 5:switch.1 6:switch.0 7:sync.2 8:sync.0 9:edit.0
+DROP 0 switch.1 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 1 edit.2 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g1|barDefaults|all"]
+DROP 2 edit.1 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 3 sync.0 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 4 edit.1 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 5 switch.1 fixed mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain ["CLOB|g1|stackWeights|m1","CLOB|g1|barDefaults|all"]
+DROP 6 switch.0 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 7 sync.2 same-bad mirror both-fail ["LOST|g1|barDefaults|all"] neither [] onlyHead [] onlyMain []
+DROP 8 sync.0 same-bad mirror both-fail ["LOST|g1|barDefaults|all"] neither [] onlyHead [] onlyMain []
+DROP 9 edit.0 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+### 3 free migrate 593
+mirror true class regression onlyHead ["LOST|g0|barDefaults|all"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g0|barDefaults|all got 7 want 102"]
+steps 0:edit.0 1:switch.2 2:sync.2 3:sync.1 4:edit.0 5:switch.1
+DROP 0 edit.0 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 1 switch.2 fixed clean both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 2 sync.2 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 3 sync.1 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 4 edit.0 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 5 switch.1 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+### 3 free migrate 989
+mirror true class regression onlyHead ["LOST|g1|barDefaults|all"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|barDefaults|all got 7 want 0"]
+steps 0:other.2 1:switch.1 2:edit.0 3:edit.1 4:switch.2
+DROP 0 other.2 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g1|barDefaults|all"]
+DROP 1 switch.1 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 2 edit.0 fixed clean both-fail [] neither [] onlyHead [] onlyMain ["LOST|g1|barDefaults|all"]
+DROP 3 edit.1 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 4 switch.2 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+### 3 free old143 667
+mirror true class regression onlyHead ["LOST|g1|dumbbells|none"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|dumbbells|none got undefined want true"]
+steps 0:switch.1 1:switch.2 2:sync.1 3:edit.2 4:edit.1 5:sync.0 6:edit.0
+DROP 0 switch.1 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 1 switch.2 same-bad mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 sync.1 fixed mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain ["CLOB|g2|stackWeights|m1"]
+DROP 3 edit.2 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 4 edit.1 same-bad mirror both-fail ["LOST|g1|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 5 sync.0 fixed mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain ["CLOB|g2|stackWeights|m1"]
+DROP 6 edit.0 same-bad mirror both-fail ["LOST|g1|dumbbells|none"] neither [] onlyHead [] onlyMain []
+### 3 free old143m 690
+mirror true class regression onlyHead ["LOST|g1|dumbbells|none"] onlyMain []
+main FAILS ["LOST|g1|plates|lb got 2 want 101"]
+head FAILS ["LOST|g1|dumbbells|none got false want true","LOST|g1|plates|lb got 2 want 101"]
+steps 0:switch.1 1:edit.1 2:edit.0 3:sync.1 4:edit.1
+DROP 0 switch.1 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 1 edit.1 same-bad mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 edit.0 same-bad clean both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 3 sync.1 same-bad mirror both-fail ["LOST|g1|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 4 edit.1 same-bad mirror both-fail ["LOST|g1|dumbbells|none"] neither [] onlyHead [] onlyMain []
+### 3 free old143m 856
+mirror true class regression onlyHead ["LOST|g1|dumbbells|none"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|dumbbells|none got false want true"]
+steps 0:switch.2 1:edit.2 2:switch.1 3:sync.1 4:edit.0
+DROP 0 switch.2 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 1 edit.2 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 switch.1 same-bad mirror both-fail ["LOST|g1|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 3 sync.1 same-bad mirror both-fail ["LOST|g1|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 4 edit.0 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+### 3 free old146 223
+mirror true class regression onlyHead ["LOST|g0|dumbbells|none"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g0|dumbbells|none got false want true"]
+steps 0:other.0 1:edit.1 2:sync.1 3:switch.1 4:switch.2 5:switch.2
+DROP 0 other.0 same-bad mirror both-fail ["LOST|g0|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 1 edit.1 same-ok clean both-fail [] neither ["LOST|g0|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 sync.1 same-bad mirror both-fail ["LOST|g0|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 3 switch.1 same-ok mirror both-fail [] neither ["LOST|g0|dumbbells|none"] onlyHead [] onlyMain []
+DROP 4 switch.2 same-ok clean both-fail [] neither ["LOST|g0|dumbbells|none"] onlyHead [] onlyMain []
+DROP 5 switch.2 same-ok mirror both-fail [] neither ["LOST|g0|dumbbells|none"] onlyHead [] onlyMain []
+### 3 free mixed 825
+mirror true class regression onlyHead ["LOST|g2|dumbbells|none"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g2|dumbbells|none got false want true"]
+steps 0:switch.2 1:switch.0 2:sync.2 3:sync.1 4:switch.2 5:sync.0 6:edit.0 7:edit.1 8:sync.1 9:sync.2
+DROP 0 switch.2 same-bad mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 1 switch.0 same-ok clean both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 sync.2 same-bad mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 3 sync.1 same-bad mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 4 switch.2 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 5 sync.0 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 6 edit.0 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 7 edit.1 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 8 sync.1 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 9 sync.2 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+### 3 free restore 162
+mirror true class regression onlyHead ["LOST|g1|plates|kg"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|plates|kg got 101 want 21"]
+steps 0:backup.0 1:switch.1 2:edit.1 3:restore.0 4:switch.0
+DROP 0 backup.0 fixed clean both-fail [] neither [] onlyHead [] onlyMain ["LOST|g1|plates|kg"]
+DROP 1 switch.1 same-bad mirror both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 2 edit.1 same-ok clean both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 3 restore.0 fixed clean both-fail [] neither [] onlyHead [] onlyMain ["LOST|g1|plates|kg"]
+DROP 4 switch.0 fixed mirror both-fail ["LOST|g1|plates|kg"] neither [] onlyHead [] onlyMain ["CLOB|g0|plates|kg","CLOB|g0|plates|lb","CLOB|g0|dumbbells|kg","CLOB|g0|dumbbells|lb","CLOB|g0|stackWeights|m1","CLOB|g0|stackWeights|m2"]
+### 3 free restore 828
+mirror true class regression onlyHead ["LOST|g2|stackWeights|m2"] onlyMain []
+main FAILS ["CLOB|g0|plates|kg got 41 want 1","CLOB|g0|plates|lb got 42 want 2","CLOB|g0|dumbbells|kg got 43 want 3","CLOB|g0|dumbbells|lb got 44 want 4","CLOB|g0|stackWeights|m1 got 45 want 5","CLOB|g0|stackWeights|m2 got 46 want 6"]
+head FAILS ["LOST|g0|stackWeights|m2 got 101 want 6"]
+steps 0:edit.0 1:switch.1 2:backup.2 3:restore.2
+DROP 0 edit.0 fixed clean both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain ["CLOB|g0|plates|kg","CLOB|g0|plates|lb","CLOB|g0|dumbbells|kg","CLOB|g0|dumbbells|lb","CLOB|g0|stackWeights|m1","CLOB|g0|stackWeights|m2"]
+DROP 1 switch.1 same-bad mirror both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 2 backup.2 same-ok mirror both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 3 restore.2 same-ok mirror both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+### 3 free restore1 9
+mirror true class regression onlyHead ["CLOB|g2|barDefaults|all"] onlyMain []
+main FAILS ["CLOB|g1|barDefaults|all got 4 want 0","LOST|g2|barDefaults|all got 44 want 0"]
+head FAILS ["CLOB|g1|barDefaults|all got 4 want 0","CLOB|g2|barDefaults|all got 4 want 0"]
+steps 0:backup.1 1:restore.0 2:edit.0 3:switch.1
+DROP 0 backup.1 same-ok mirror both-fail [] neither ["CLOB|g2|barDefaults|all"] onlyHead [] onlyMain []
+DROP 1 restore.0 same-ok mirror both-fail [] neither ["CLOB|g2|barDefaults|all"] onlyHead [] onlyMain []
+DROP 2 edit.0 same-bad clean both-fail ["CLOB|g2|barDefaults|all"] neither [] onlyHead [] onlyMain []
+DROP 3 switch.1 same-bad clean both-fail ["CLOB|g2|barDefaults|all"] neither [] onlyHead [] onlyMain []
+### 3 free reset 197
+mirror true class regression onlyHead ["LOST|g4|stackWeights|m2"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g4|stackWeights|m2 got clr want 101"]
+steps 0:reset.0 1:sync.1 2:edit.0 3:addgym.0 4:addgym.1
+DROP 0 reset.0 same-ok clean both-fail [] neither ["LOST|g4|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 1 sync.1 same-ok clean both-fail [] neither ["LOST|g4|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 2 edit.0 same-ok clean both-fail [] neither ["LOST|g4|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 3 addgym.0 same-ok mirror both-fail [] neither ["LOST|g4|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 4 addgym.1 same-ok clean both-fail [] neither ["LOST|g4|stackWeights|m2"] onlyHead [] onlyMain []
+### 3 free signin 44
+mirror true class regression onlyHead ["LOST|g2|barDefaults|all"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g2|barDefaults|all got 47 want 0"]
+steps 0:switch.0 1:edit.0 2:signin.0 3:switch.0 4:edit.1
+DROP 0 switch.0 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g2|barDefaults|all"]
+DROP 1 edit.0 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g2|barDefaults|all"]
+DROP 2 signin.0 same-ok mirror both-fail [] neither ["LOST|g2|barDefaults|all"] onlyHead [] onlyMain []
+DROP 3 switch.0 same-bad mirror both-fail ["LOST|g2|barDefaults|all"] neither [] onlyHead [] onlyMain []
+DROP 4 edit.1 same-bad clean both-fail ["LOST|g2|barDefaults|all"] neither [] onlyHead [] onlyMain []
+### 3 free hetskew 832
+mirror true class regression onlyHead ["APPEAR|g2|dumbbells|kg"] onlyMain []
+main FAILS ["APPEAR|g1|dumbbells|lb got 42, never set there","APPEAR|g1|stackWeights|m1 got 3, never set there","APPEAR|g2|stackWeights|m1 got 3, never set there"]
+head FAILS ["APPEAR|g1|stackWeights|m1 got 3, never set there","APPEAR|g2|plates|kg got 1, never set there","APPEAR|g2|dumbbells|kg got 2, never set there","APPEAR|g2|stackWeights|m1 got 3, never set there"]
+steps 0:other.0 1:edit.1 2:switch.1 3:sync.1 4:switch.1
+DROP 0 other.0 fixed clean both-fail [] neither ["APPEAR|g2|dumbbells|kg"] onlyHead [] onlyMain ["APPEAR|g1|dumbbells|lb"]
+DROP 1 edit.1 fixed clean both-fail ["APPEAR|g2|dumbbells|kg"] neither [] onlyHead [] onlyMain ["APPEAR|g1|dumbbells|lb"]
+DROP 2 switch.1 fixed clean both-fail [] neither ["APPEAR|g2|dumbbells|kg"] onlyHead [] onlyMain ["APPEAR|g1|stackWeights|m1"]
+DROP 3 sync.1 same-bad clean both-fail [] neither ["APPEAR|g2|dumbbells|kg"] onlyHead [] onlyMain []
+DROP 4 switch.1 same-bad clean both-fail ["APPEAR|g2|dumbbells|kg"] neither [] onlyHead [] onlyMain []
+### 3 free hetrestore 332
+mirror true class regression onlyHead ["LOST|g0|barDefaults|all"] onlyMain []
+main FAILS ["APPEAR|g0|plates|lb got 41, never set there","APPEAR|g0|dumbbells|lb got 42, never set there","APPEAR|g2|plates|kg got 1, never set there","APPEAR|g2|dumbbells|kg got 2, never set there","APPEAR|g2|stackWeights|m1 got 3, never set there"]
+head FAILS ["LOST|g0|barDefaults|all got 101 want 4","APPEAR|g2|plates|kg got 1, never set there","APPEAR|g2|dumbbells|kg got 2, never set there","APPEAR|g2|stackWeights|m1 got 3, never set there"]
+steps 0:backup.1 1:edit.0 2:restore.2 3:switch.2 4:sync.2 5:switch.2
+DROP 0 backup.1 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all","APPEAR|g0|plates|lb","APPEAR|g0|dumbbells|lb"]
+DROP 1 edit.0 same-ok clean both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 2 restore.2 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all","APPEAR|g0|plates|lb","APPEAR|g0|dumbbells|lb"]
+DROP 3 switch.2 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 4 sync.2 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 5 switch.2 same-bad mirror both-fail ["LOST|g0|barDefaults|all"] neither [] onlyHead [] onlyMain []
+### 3 free hetrestore 360
+mirror true class regression onlyHead ["APPEAR|g2|plates|kg"] onlyMain []
+main FAILS []
+head FAILS ["APPEAR|g2|plates|kg got 1, never set there","APPEAR|g2|stackWeights|m1 got 3, never set there"]
+steps 0:edit.2 1:backup.2 2:restore.1 3:sync.2 4:switch.2
+DROP 0 edit.2 same-ok clean both-fail [] neither ["APPEAR|g2|plates|kg"] onlyHead [] onlyMain []
+DROP 1 backup.2 same-ok clean both-fail [] neither ["APPEAR|g2|plates|kg"] onlyHead [] onlyMain []
+DROP 2 restore.1 same-ok clean both-fail [] neither ["APPEAR|g2|plates|kg"] onlyHead [] onlyMain []
+DROP 3 sync.2 fixed mirror both-fail ["APPEAR|g2|plates|kg"] neither [] onlyHead [] onlyMain ["APPEAR|g2|dumbbells|kg","APPEAR|g2|dumbbells|none"]
+DROP 4 switch.2 same-ok mirror both-fail [] neither ["APPEAR|g2|plates|kg"] onlyHead [] onlyMain []
+### 3 free hettabs 538
+mirror true class regression onlyHead ["APPEAR|g2|stackWeights|m1"] onlyMain []
+main FAILS []
+head FAILS ["APPEAR|g1|stackWeights|m1 got 3, never set there"]
+steps 0:tab.1 1:switch.1 2:edit.2
+DROP 0 tab.1 same-ok mirror both-fail [] neither ["APPEAR|g2|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 1 switch.1 same-ok clean both-fail [] neither ["APPEAR|g2|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 2 edit.2 same-bad clean both-fail [] neither ["APPEAR|g2|stackWeights|m1"] onlyHead [] onlyMain []
+### 3 free hetmixed 162
+mirror true class regression onlyHead ["APPEAR|g2|plates|kg","APPEAR|g2|dumbbells|kg","APPEAR|g2|dumbbells|none","APPEAR|g2|stackWeights|m1","APPEAR|g2|stackWeights|m2"] onlyMain []
+main FAILS ["APPEAR|g1|dumbbells|lb got 101, never set there","APPEAR|g1|stackWeights|m1 got 3, never set there"]
+head FAILS ["APPEAR|g1|stackWeights|m1 got 3, never set there","APPEAR|g2|plates|kg got 21, never set there","APPEAR|g2|dumbbells|kg got 23, never set there","APPEAR|g2|dumbbells|none got true, never set there","APPEAR|g2|stackWeights|m1 got 3, never set there","APPEAR|g2|stackWeights|m2 got 24, nev
+steps 0:edit.0 1:switch.1 2:switch.2 3:sync.1 4:sync.0
+DROP 0 edit.0 same-bad clean both-fail [] neither ["APPEAR|g2|plates|kg","APPEAR|g2|dumbbells|kg","APPEAR|g2|dumbbells|none","APPEAR|g2|stackWeights|m1","APPEAR|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 1 switch.1 same-ok mirror both-fail [] neither ["APPEAR|g2|plates|kg","APPEAR|g2|dumbbells|kg","APPEAR|g2|dumbbells|none","APPEAR|g2|stackWeights|m1","APPEAR|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 2 switch.2 fixed mirror both-fail [] neither ["APPEAR|g2|plates|kg","APPEAR|g2|dumbbells|kg","APPEAR|g2|dumbbells|none","APPEAR|g2|stackWeights|m1","APPEAR|g2|stackWeights|m2"] onlyHead [] onlyMain ["APPEAR|g1|dumbbells|lb"]
+DROP 3 sync.1 fixed mirror both-fail ["APPEAR|g2|plates|kg","APPEAR|g2|dumbbells|kg","APPEAR|g2|dumbbells|none","APPEAR|g2|stackWeights|m1","APPEAR|g2|stackWeights|m2"] neither [] onlyHead [] onlyMain ["PINGPONG","APPEAR|g1|dumbbells|lb"]
+DROP 4 sync.0 fixed mirror both-fail ["APPEAR|g2|plates|kg","APPEAR|g2|dumbbells|kg","APPEAR|g2|dumbbells|none","APPEAR|g2|stackWeights|m1","APPEAR|g2|stackWeights|m2"] neither [] onlyHead [] onlyMain ["PINGPONG","APPEAR|g1|dumbbells|lb"]
+### 3 free hetmixed 435
+mirror true class regression onlyHead ["APPEAR|g2|dumbbells|none"] onlyMain []
+main FAILS ["LOST|g0|dumbbells|none got undefined want true","LOST|g2|plates|lb got 41 want 102","APPEAR|g0|plates|lb got 41, never set there","APPEAR|g0|dumbbells|lb got 42, never set there","APPEAR|g2|plates|kg got 1, never set there","APPEAR|g2|dumbbells|kg got 2, never set there","APPEAR|g2|stac
+head FAILS ["LOST|g0|dumbbells|none got undefined want true","LOST|g2|plates|lb got 41 want 102","APPEAR|g0|plates|lb got 41, never set there","APPEAR|g0|dumbbells|lb got 42, never set there","APPEAR|g2|plates|kg got 1, never set there","APPEAR|g2|dumbbells|kg got 2, never set there","APPEAR|g2|dumb
+steps 0:edit.2 1:sync.2 2:switch.1 3:edit.2 4:sync.1 5:sync.2 6:sync.0 7:edit.0 8:other.1 9:switch.0
+DROP 0 edit.2 same-bad mirror both-fail ["APPEAR|g2|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 1 sync.2 same-bad mirror both-fail ["APPEAR|g2|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 2 switch.1 same-ok clean both-fail [] neither ["APPEAR|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 3 edit.2 same-bad mirror both-fail [] neither ["APPEAR|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 4 sync.1 fixed mirror both-fail ["APPEAR|g2|dumbbells|none"] neither [] onlyHead [] onlyMain ["CLOB|g2|plates|lb"]
+DROP 5 sync.2 same-bad mirror both-fail [] neither ["APPEAR|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 6 sync.0 fixed mirror both-fail ["APPEAR|g2|dumbbells|none"] neither [] onlyHead [] onlyMain ["CLOB|g2|plates|lb"]
+DROP 7 edit.0 same-bad mirror both-fail ["APPEAR|g2|dumbbells|none"] neither [] onlyHead [] onlyMain []
+DROP 8 other.1 same-bad mirror both-fail [] neither ["APPEAR|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 9 switch.0 same-bad mirror both-fail ["APPEAR|g2|dumbbells|none"] neither [] onlyHead [] onlyMain []
+### 3 free baremig 593
+mirror true class regression onlyHead ["LOST|g0|barDefaults|all"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g0|barDefaults|all got 7 want 102"]
+steps 0:edit.0 1:switch.2 2:sync.2 3:sync.1 4:edit.0 5:switch.1
+DROP 0 edit.0 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 1 switch.2 fixed clean both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 2 sync.2 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 3 sync.1 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 4 edit.0 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g0|barDefaults|all"]
+DROP 5 switch.1 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+### 3 free baremig 989
+mirror true class regression onlyHead ["LOST|g1|barDefaults|all"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|barDefaults|all got 7 want 0"]
+steps 0:other.2 1:switch.1 2:edit.0 3:edit.1 4:switch.2
+DROP 0 other.2 fixed mirror both-fail [] neither [] onlyHead [] onlyMain ["LOST|g1|barDefaults|all"]
+DROP 1 switch.1 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 2 edit.0 fixed clean both-fail [] neither [] onlyHead [] onlyMain ["LOST|g1|barDefaults|all"]
+DROP 3 edit.1 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+DROP 4 switch.2 same-ok mirror both-fail [] neither ["LOST|g1|barDefaults|all"] onlyHead [] onlyMain []
+### 3 free first 30
+mirror true class regression onlyHead ["LOST|g2|stackWeights|m2"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|stackWeights|m2 got 6 want 101"]
+steps 0:edit.2 1:addgym.2 2:addgym.1
+DROP 0 edit.2 same-ok clean both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 1 addgym.2 same-ok mirror both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 2 addgym.1 same-ok clean both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+### 3 free first 188
+mirror true class regression onlyHead ["LOST|g1|dumbbells|none"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|dumbbells|none got false want true"]
+steps 0:edit.1 1:addgym.1 2:addgym.2
+DROP 0 edit.1 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 1 addgym.1 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 addgym.2 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+### 3 free first 227
+mirror true class regression onlyHead ["LOST|g1|stackWeights|m1","LOST|g2|stackWeights|m2","LOST|g2|stackWeights|m1"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|stackWeights|m1 got 5 want 101"]
+steps 0:edit.0 1:addgym.0 2:addgym.1
+DROP 0 edit.0 same-ok clean both-fail [] neither ["LOST|g1|stackWeights|m1","LOST|g2|stackWeights|m2","LOST|g2|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 1 addgym.0 same-ok mirror both-fail [] neither ["LOST|g1|stackWeights|m1","LOST|g2|stackWeights|m2","LOST|g2|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 2 addgym.1 same-ok clean both-fail [] neither ["LOST|g1|stackWeights|m1","LOST|g2|stackWeights|m2","LOST|g2|stackWeights|m1"] onlyHead [] onlyMain []
+### 3 free first 248
+mirror true class regression onlyHead ["LOST|g2|stackWeights|m2"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|stackWeights|m2 got 6 want 101"]
+steps 0:edit.2 1:addgym.2 2:addgym.1
+DROP 0 edit.2 same-ok clean both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 1 addgym.2 same-ok mirror both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 2 addgym.1 same-ok clean both-fail [] neither ["LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+### 3 free first 277
+mirror true class regression onlyHead ["LOST|g1|dumbbells|none","LOST|g1|plates|lb"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|plates|lb got 2 want 101"]
+steps 0:edit.1 1:addgym.1 2:addgym.0
+DROP 0 edit.1 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none","LOST|g1|plates|lb"] onlyHead [] onlyMain []
+DROP 1 addgym.1 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|none","LOST|g1|plates|lb"] onlyHead [] onlyMain []
+DROP 2 addgym.0 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none","LOST|g1|plates|lb"] onlyHead [] onlyMain []
+### 3 free first 387
+mirror true class regression onlyHead ["LOST|g1|stackWeights|m1"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|stackWeights|m1 got 5 want 101"]
+steps 0:edit.2 1:addgym.2 2:addgym.0
+DROP 0 edit.2 same-ok clean both-fail [] neither ["LOST|g1|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 1 addgym.2 same-ok mirror both-fail [] neither ["LOST|g1|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 2 addgym.0 same-ok clean both-fail [] neither ["LOST|g1|stackWeights|m1"] onlyHead [] onlyMain []
+### 3 free first 468
+mirror true class regression onlyHead ["LOST|g1|dumbbells|none"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|dumbbells|none got false want true"]
+steps 0:edit.2 1:addgym.2 2:addgym.0
+DROP 0 edit.2 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 1 addgym.2 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 addgym.0 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|none"] onlyHead [] onlyMain []
+### 3 free first 617
+mirror true class regression onlyHead ["LOST|g1|dumbbells|lb"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|dumbbells|lb got 4 want 101"]
+steps 0:edit.0 1:addgym.0 2:addgym.2
+DROP 0 edit.0 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|lb"] onlyHead [] onlyMain []
+DROP 1 addgym.0 same-ok mirror both-fail [] neither ["LOST|g1|dumbbells|lb"] onlyHead [] onlyMain []
+DROP 2 addgym.2 same-ok clean both-fail [] neither ["LOST|g1|dumbbells|lb"] onlyHead [] onlyMain []
+### 3 free first 679
+mirror true class regression onlyHead ["LOST|g0|barDefaults|all"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g0|barDefaults|all got 0 want 101"]
+steps 0:edit.0 1:addgym.1 2:edit.2
+DROP 0 edit.0 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 1 addgym.1 same-ok clean both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 2 edit.2 same-ok mirror both-fail [] neither ["LOST|g0|barDefaults|all"] onlyHead [] onlyMain []
+### 3 free first 779
+mirror true class regression onlyHead ["LOST|g2|plates|kg","LOST|g2|stackWeights|m2"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|stackWeights|m2 got 6 want 101"]
+steps 0:edit.2 1:addgym.2 2:addgym.0
+DROP 0 edit.2 same-ok clean both-fail [] neither ["LOST|g2|plates|kg","LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 1 addgym.2 same-ok mirror both-fail [] neither ["LOST|g2|plates|kg","LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+DROP 2 addgym.0 same-ok clean both-fail [] neither ["LOST|g2|plates|kg","LOST|g2|stackWeights|m2"] onlyHead [] onlyMain []
+### 3 free first 873
+mirror true class regression onlyHead ["LOST|g2|dumbbells|lb"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|dumbbells|lb got 4 want 101"]
+steps 0:edit.1 1:addgym.1 2:addgym.0
+DROP 0 edit.1 same-ok clean both-fail [] neither ["LOST|g2|dumbbells|lb"] onlyHead [] onlyMain []
+DROP 1 addgym.1 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|lb"] onlyHead [] onlyMain []
+DROP 2 addgym.0 same-ok clean both-fail [] neither ["LOST|g2|dumbbells|lb"] onlyHead [] onlyMain []
+### 3 free first 987
+mirror true class regression onlyHead ["LOST|g1|stackWeights|m1"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|stackWeights|m1 got 5 want 101"]
+steps 0:edit.2 1:addgym.2 2:addgym.1
+DROP 0 edit.2 same-ok clean both-fail [] neither ["LOST|g1|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 1 addgym.2 same-ok mirror both-fail [] neither ["LOST|g1|stackWeights|m1"] onlyHead [] onlyMain []
+DROP 2 addgym.1 same-ok clean both-fail [] neither ["LOST|g1|stackWeights|m1"] onlyHead [] onlyMain []
+### 3 free all 44
+mirror true class regression onlyHead ["CLOB|g0|barDefaults|all"] onlyMain []
+main FAILS ["LOST|g2|barDefaults|all got 47 want 102"]
+head FAILS ["CLOB|g0|barDefaults|all got 102 want 101","LOST|g2|barDefaults|all got 47 want 102"]
+steps 0:switch.3 1:sync.3 2:sync.1 3:edit.1 4:edit.3 5:sync.3
+DROP 0 switch.3 same-bad clean both-fail [] neither ["CLOB|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 1 sync.3 same-bad mirror both-fail [] neither ["CLOB|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 2 sync.1 same-bad mirror both-fail [] neither ["CLOB|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 3 edit.1 same-bad clean both-fail ["CLOB|g0|barDefaults|all"] neither [] onlyHead [] onlyMain []
+DROP 4 edit.3 same-ok clean both-fail [] neither ["CLOB|g0|barDefaults|all"] onlyHead [] onlyMain []
+DROP 5 sync.3 same-bad clean both-fail [] neither ["CLOB|g0|barDefaults|all"] onlyHead [] onlyMain []
+### 3 free all 952
+mirror true class regression onlyHead ["LOST|g2|dumbbells|none"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g2|dumbbells|none got false want true"]
+steps 0:edit.2 1:sync.2 2:switch.1 3:switch.2 4:sync.0 5:switch.0 6:edit.1
+DROP 0 edit.2 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 1 sync.2 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 2 switch.1 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 3 switch.2 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 4 sync.0 same-bad mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 5 switch.0 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+DROP 6 edit.1 same-ok mirror both-fail [] neither ["LOST|g2|dumbbells|none"] onlyHead [] onlyMain []
+### 3 free hetall 472
+mirror true class regression onlyHead ["PINGPONG","DIVERGE"] onlyMain []
+main FAILS []
+head FAILS ["PINGPONG not quiet after 10 rounds","DIVERGE 2 different copies"]
+steps 0:reset.3 1:sync.2 2:tab.1 3:addgym.2 4:edit.3 5:tab.1
+DROP 0 reset.3 same-bad mirror both-fail [] neither ["PINGPONG","DIVERGE"] onlyHead [] onlyMain []
+DROP 1 sync.2 same-ok mirror both-fail [] neither ["PINGPONG","DIVERGE"] onlyHead [] onlyMain []
+DROP 2 tab.1 same-ok mirror both-fail [] neither ["PINGPONG","DIVERGE"] onlyHead [] onlyMain []
+DROP 3 addgym.2 same-ok mirror both-fail [] neither ["PINGPONG","DIVERGE"] onlyHead [] onlyMain []
+DROP 4 edit.3 same-ok clean both-fail [] neither ["PINGPONG","DIVERGE"] onlyHead [] onlyMain []
+DROP 5 tab.1 same-ok mirror both-fail [] neither ["PINGPONG","DIVERGE"] onlyHead [] onlyMain []
+### 3 free bare143 49
+mirror true class regression onlyHead ["LOST|g1|plates|kg"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|plates|kg got 1 want 102"]
+steps 0:edit.0 1:switch.1 2:sync.1 3:sync.2 4:edit.2
+DROP 0 edit.0 same-ok clean both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 1 switch.1 same-ok clean both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 2 sync.1 same-ok mirror both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 3 sync.2 same-bad mirror both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 4 edit.2 same-ok mirror both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+### 3 free bare143 403
+mirror true class regression onlyHead ["LOST|g1|plates|kg"] onlyMain []
+main FAILS ["LOST|g0|dumbbells|kg got 3 want 101"]
+head FAILS ["LOST|g0|dumbbells|kg got 3 want 101","LOST|g1|plates|kg got 1 want 102"]
+steps 0:switch.1 1:edit.2 2:edit.1 3:sync.1
+DROP 0 switch.1 same-ok clean both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 1 edit.2 same-bad clean both-fail ["LOST|g1|plates|kg"] neither [] onlyHead [] onlyMain []
+DROP 2 edit.1 same-bad mirror both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 3 sync.1 same-bad mirror both-fail ["LOST|g1|plates|kg"] neither [] onlyHead [] onlyMain []
+### 3 free bare143 499
+mirror true class regression onlyHead ["LOST|g0|dumbbells|kg"] onlyMain []
+main FAILS ["LOST|g0|plates|lb got 2 want 102"]
+head FAILS ["LOST|g0|dumbbells|kg got 3 want 101","LOST|g0|plates|lb got 2 want 102"]
+steps 0:edit.1 1:sync.1 2:switch.0 3:sync.0 4:edit.1 5:switch.0
+DROP 0 edit.1 same-bad mirror both-fail [] neither ["LOST|g0|dumbbells|kg"] onlyHead [] onlyMain []
+DROP 1 sync.1 same-bad mirror both-fail [] neither ["LOST|g0|dumbbells|kg"] onlyHead [] onlyMain []
+DROP 2 switch.0 same-ok clean both-fail [] neither ["LOST|g0|dumbbells|kg"] onlyHead [] onlyMain []
+DROP 3 sync.0 same-bad mirror both-fail [] neither ["LOST|g0|dumbbells|kg"] onlyHead [] onlyMain []
+DROP 4 edit.1 same-bad mirror both-fail ["LOST|g0|dumbbells|kg"] neither [] onlyHead [] onlyMain []
+DROP 5 switch.0 same-bad mirror both-fail ["LOST|g0|dumbbells|kg"] neither [] onlyHead [] onlyMain []
+### 3 free bare143 686
+mirror true class regression onlyHead ["LOST|g1|plates|kg"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|plates|kg got 1 want 102"]
+steps 0:edit.0 1:switch.1 2:edit.1 3:switch.0
+DROP 0 edit.0 same-ok clean both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 1 switch.1 same-bad mirror both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 2 edit.1 same-ok mirror both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 3 switch.0 same-bad mirror both-fail ["LOST|g1|plates|kg"] neither [] onlyHead [] onlyMain []
+### 3 free bare143 929
+mirror true class regression onlyHead ["LOST|g1|plates|kg"] onlyMain []
+main FAILS []
+head FAILS ["LOST|g1|plates|kg got 1 want 101"]
+steps 0:switch.2 1:edit.2 2:sync.2 3:other.1
+DROP 0 switch.2 same-ok clean both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 1 edit.2 same-ok clean both-fail [] neither ["LOST|g1|plates|kg"] onlyHead [] onlyMain []
+DROP 2 sync.2 same-bad clean both-fail ["LOST|g1|plates|kg"] neither [] onlyHead [] onlyMain []
+DROP 3 other.1 same-bad clean both-fail ["LOST|g1|plates|kg"] neither [] onlyHead [] onlyMain []

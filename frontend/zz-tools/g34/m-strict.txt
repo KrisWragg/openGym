@@ -1,0 +1,127 @@
+core1        n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | no-mirror n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core1skew    n=1500 ok=950 same-bad=470 fixed=80 regression=0 mixed=0 | no-mirror n=1500 ok=950 same-bad=470 fixed=80 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core1coarse  n=1500 ok=946 same-bad=477 fixed=77 regression=0 mixed=0 | no-mirror n=1500 ok=946 same-bad=477 fixed=77 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core2        n=1500 ok=1414 same-bad=0 fixed=86 regression=0 mixed=0 | no-mirror n=1500 ok=1414 same-bad=0 fixed=86 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core2two     n=1500 ok=1421 same-bad=1 fixed=78 regression=0 mixed=0 | no-mirror n=1500 ok=1421 same-bad=1 fixed=78 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+copy         n=1500 ok=1426 same-bad=2 fixed=72 regression=0 mixed=0 | no-mirror n=1500 ok=1426 same-bad=2 fixed=72 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+gyms         n=1500 ok=1426 same-bad=6 fixed=68 regression=0 mixed=0 | no-mirror n=1500 ok=1426 same-bad=6 fixed=68 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+first        n=1500 ok=1497 same-bad=3 fixed=0 regression=0 mixed=0 | no-mirror n=1500 ok=1497 same-bad=3 fixed=0 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+migrate      n=1500 ok=1016 same-bad=2 fixed=482 regression=0 mixed=0 | no-mirror n=1500 ok=1016 same-bad=2 fixed=482 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+old143       n=1500 ok=1257 same-bad=136 fixed=106 regression=1 mixed=0 | no-mirror n=1500 ok=1257 same-bad=136 fixed=106 regression=1 mixed=0 | inv={} onlyHead(all)={"CLOB":1} onlyHead(no-mirror)={"CLOB":1}
+      1x CLOB :: edit.2 sync.2 switch.2 sync.1 edit.2 sync.2 sync.0   seeds 866
+old143m      n=1500 ok=1053 same-bad=265 fixed=180 regression=0 mixed=2 | no-mirror n=1500 ok=1053 same-bad=265 fixed=180 regression=0 mixed=2 | inv={} onlyHead(all)={"CLOB":2} onlyHead(no-mirror)={"CLOB":2}
+      1x CLOB :: edit.1 switch.1 upgrade.2 sync.1 sync.2 edit.1   seeds 390
+      1x CLOB :: edit.2 sync.2 upgrade.2 sync.1 switch.1 edit.1 sync.1   seeds 558
+old146       n=1500 ok=1425 same-bad=45 fixed=30 regression=0 mixed=0 | no-mirror n=1500 ok=1425 same-bad=45 fixed=30 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+mixed        n=1500 ok=1257 same-bad=224 fixed=19 regression=0 mixed=0 | no-mirror n=1500 ok=1257 same-bad=224 fixed=19 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+restore      n=1500 ok=1389 same-bad=17 fixed=90 regression=0 mixed=4 | no-mirror n=1500 ok=1389 same-bad=17 fixed=90 regression=0 mixed=4 | inv={} onlyHead(all)={"LOST":2,"CLOB":2} onlyHead(no-mirror)={"LOST":2,"CLOB":2}
+      1x LOST :: backup.1 edit.2 switch.2 sync.2 restore.2 other.1   seeds 503
+      1x LOST :: backup.0 restore.0 backup.0 restore.2 restore.0   seeds 1097
+      1x CLOB :: backup.2 restore.0 switch.0 switch.2   seeds 1303
+      1x CLOB :: backup.0 restore.2 switch.1   seeds 1369
+restore1     n=1500 ok=1404 same-bad=20 fixed=70 regression=1 mixed=5 | no-mirror n=1500 ok=1404 same-bad=20 fixed=70 regression=1 mixed=5 | inv={} onlyHead(all)={"LOST":6} onlyHead(no-mirror)={"LOST":6}
+      1x LOST :: switch.1 sync.1 switch.0 backup.1 sync.0 edit.0 restore.0 sync.1 other.1   seeds 307
+      1x LOST :: edit.1 switch.1 other.0 sync.1 backup.0 restore.1   seeds 402
+      1x LOST :: backup.0 restore.0 sync.1 restore.0   seeds 556
+      1x LOST :: switch.1 backup.1 edit.1 sync.1 restore.1 reorder.0 switch.1 switch.1   seeds 908
+unit         n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | no-mirror n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+reset        n=1500 ok=1441 same-bad=0 fixed=59 regression=0 mixed=0 | no-mirror n=1500 ok=1441 same-bad=0 fixed=59 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+signin       n=1500 ok=1032 same-bad=402 fixed=66 regression=0 mixed=0 | no-mirror n=1500 ok=1032 same-bad=402 fixed=66 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+tabs         n=1500 ok=1424 same-bad=0 fixed=76 regression=0 mixed=0 | no-mirror n=1500 ok=1424 same-bad=0 fixed=76 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+all          n=1500 ok=864 same-bad=602 fixed=32 regression=2 mixed=0 | no-mirror n=1500 ok=864 same-bad=602 fixed=32 regression=2 mixed=0 | inv={} onlyHead(all)={"LOST":2} onlyHead(no-mirror)={"LOST":2}
+      1x LOST :: switch.2 addgym.0 sync.2 switch.0 sync.1 switch.0 switch.1   seeds 555
+      1x LOST :: switch.1 delgym.3 switch.3 sync.3   seeds 1052
+het          n=1500 ok=944 same-bad=96 fixed=460 regression=0 mixed=0 | no-mirror n=1500 ok=944 same-bad=96 fixed=460 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetlong      n=1500 ok=958 same-bad=98 fixed=442 regression=0 mixed=2 | no-mirror n=1500 ok=958 same-bad=98 fixed=442 regression=0 mixed=2 | inv={} onlyHead(all)={"APPEAR":1,"LOST":1} onlyHead(no-mirror)={"APPEAR":1,"LOST":1}
+      1x APPEAR :: other.2 sync.2 switch.1 switch.2 sync.1 other.1 sync.2 sync.0 switch.0 switch.1   seeds 866
+      1x LOST :: switch.2 edit.2 switch.1 sync.2 sync.1 switch.0 switch.1 sync.1   seeds 894
+hettwo       n=1500 ok=959 same-bad=134 fixed=407 regression=0 mixed=0 | no-mirror n=1500 ok=959 same-bad=134 fixed=407 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetskew      n=1500 ok=621 same-bad=456 fixed=421 regression=0 mixed=2 | no-mirror n=1500 ok=621 same-bad=456 fixed=421 regression=0 mixed=2 | inv={} onlyHead(all)={"APPEAR":2} onlyHead(no-mirror)={"APPEAR":2}
+      1x APPEAR :: sync.1 edit.2 switch.2 sync.2 switch.2 other.0   seeds 335
+      1x APPEAR :: other.2 edit.2 switch.2 sync.2 other.0 switch.2   seeds 1031
+hetcopy      n=1500 ok=566 same-bad=406 fixed=527 regression=0 mixed=1 | no-mirror n=1500 ok=566 same-bad=406 fixed=527 regression=0 mixed=1 | inv={} onlyHead(all)={"APPEAR":1} onlyHead(no-mirror)={"APPEAR":1}
+      1x APPEAR :: switch.0 switch.1 sync.1 sync.0 other.2 sync.2 edit.0 switch.2 copy.2   seeds 953
+hetgyms      n=1500 ok=897 same-bad=156 fixed=447 regression=0 mixed=0 | no-mirror n=1500 ok=897 same-bad=156 fixed=447 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetrestore   n=1500 ok=868 same-bad=168 fixed=458 regression=1 mixed=5 | no-mirror n=1500 ok=868 same-bad=168 fixed=458 regression=1 mixed=5 | inv={} onlyHead(all)={"LOST":2,"APPEAR":2,"CLOB":2} onlyHead(no-mirror)={"LOST":2,"APPEAR":2,"CLOB":2}
+      1x LOST :: edit.1 sync.1 sync.2 backup.1 edit.2 switch.2 sync.2 restore.2 other.1   seeds 503
+      1x LOST :: backup.0 restore.0 backup.0 restore.2 restore.0   seeds 1097
+      1x APPEAR :: backup.0 edit.1 restore.1 sync.1 sync.2 switch.2   seeds 1122
+      1x APPEAR :: switch.1 backup.1 restore.2 restore.0   seeds 1244
+hetsignin    n=1500 ok=695 same-bad=288 fixed=513 regression=0 mixed=4 | no-mirror n=1500 ok=695 same-bad=288 fixed=513 regression=0 mixed=4 | inv={} onlyHead(all)={"LOST":3,"APPEAR":1} onlyHead(no-mirror)={"LOST":3,"APPEAR":1}
+      2x LOST :: edit.0 switch.0 signin.0   seeds 109,461
+      1x APPEAR :: switch.2 signin.2 other.2 edit.2 switch.0   seeds 644
+      1x LOST :: switch.1 edit.1 switch.2 signin.1   seeds 1281
+hettabs      n=1500 ok=799 same-bad=136 fixed=562 regression=0 mixed=3 | no-mirror n=1500 ok=799 same-bad=136 fixed=562 regression=0 mixed=3 | inv={} onlyHead(all)={"APPEAR":2,"LOST":1} onlyHead(no-mirror)={"APPEAR":2,"LOST":1}
+      1x APPEAR :: other.2 tab.2 switch.0 sync.2 sync.0 other.0 tab.2 switch.2 switch.0   seeds 723
+      1x LOST :: switch.2 tab.1 edit.2 tab.2 switch.2 switch.1   seeds 1108
+      1x APPEAR :: edit.2 sync.2 tab.0 sync.1 sync.0 switch.0 tab.1   seeds 1140
+hetunit      n=1500 ok=869 same-bad=148 fixed=483 regression=0 mixed=0 | no-mirror n=1500 ok=869 same-bad=148 fixed=483 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+het143       n=1500 ok=830 same-bad=211 fixed=453 regression=0 mixed=6 | no-mirror n=1500 ok=830 same-bad=211 fixed=453 regression=0 mixed=6 | inv={} onlyHead(all)={"LOST":5,"CLOB":1} onlyHead(no-mirror)={"LOST":5,"CLOB":1}
+      1x LOST :: switch.2 edit.2 sync.2 sync.1 sync.0 switch.0   seeds 28
+      1x LOST :: switch.1 switch.2 sync.2 edit.1 edit.2   seeds 90
+      1x LOST :: switch.2 sync.2 switch.2 edit.2   seeds 765
+      1x LOST :: switch.2 edit.2 sync.2 sync.0 switch.0 sync.1   seeds 779
+het146       n=1500 ok=949 same-bad=214 fixed=337 regression=0 mixed=0 | no-mirror n=1500 ok=949 same-bad=214 fixed=337 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetmixed     n=1500 ok=829 same-bad=360 fixed=307 regression=2 mixed=2 | no-mirror n=1500 ok=829 same-bad=360 fixed=307 regression=2 mixed=2 | inv={} onlyHead(all)={"LOST":2,"APPEAR":2} onlyHead(no-mirror)={"LOST":2,"APPEAR":2}
+      1x LOST :: switch.2 edit.2 sync.2 sync.1 sync.0 switch.0   seeds 28
+      1x LOST :: switch.2 edit.2 sync.2 sync.0 switch.0 sync.1   seeds 779
+      1x APPEAR :: switch.2 switch.0 sync.2 sync.0 switch.2   seeds 1096
+      1x APPEAR :: edit.2 sync.2 edit.0 sync.0 sync.2 switch.2   seeds 1202
+hetall       n=1500 ok=529 same-bad=773 fixed=190 regression=1 mixed=7 | no-mirror n=1500 ok=529 same-bad=773 fixed=190 regression=1 mixed=7 | inv={} onlyHead(all)={"LOST":5,"APPEAR":3} onlyHead(no-mirror)={"LOST":5,"APPEAR":3}
+      1x LOST :: edit.0 switch.0 signin.0 edit.0 edit.0   seeds 351
+      1x LOST :: edit.3 switch.3 sync.3 sync.2 switch.2 edit.2   seeds 382
+      1x APPEAR :: edit.0 switch.0 sync.0 sync.2 reorder.1 sync.1 switch.1   seeds 438
+      1x LOST :: switch.2 addgym.0 sync.2 switch.0 sync.1 switch.0 switch.1   seeds 555
+bare         n=1500 ok=1204 same-bad=168 fixed=125 regression=1 mixed=2 | no-mirror n=1500 ok=1204 same-bad=168 fixed=125 regression=1 mixed=2 | inv={} onlyHead(all)={"LOST":3} onlyHead(no-mirror)={"LOST":3}
+      1x LOST :: switch.0 edit.0 switch.1 sync.0 sync.1 sync.2 switch.2   seeds 1357
+      1x LOST :: switch.0 edit.0 sync.0 switch.2 sync.2 switch.2   seeds 1387
+      1x LOST :: switch.0 switch.2 switch.1 switch.1 sync.0 sync.2 sync.1 sync.2 edit.2 sync.2 switch.0   seeds 1429
+baremig      n=1500 ok=1024 same-bad=2 fixed=474 regression=0 mixed=0 | no-mirror n=1500 ok=1024 same-bad=2 fixed=474 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+bare143      n=1500 ok=1066 same-bad=248 fixed=172 regression=10 mixed=4 | no-mirror n=1500 ok=1066 same-bad=248 fixed=172 regression=10 mixed=4 | inv={} onlyHead(all)={"LOST":12,"CLOB":2} onlyHead(no-mirror)={"LOST":12,"CLOB":2}
+      1x LOST :: switch.2 edit.2 sync.2 other.2   seeds 51
+      1x LOST :: switch.0 sync.0 upgrade.1 sync.2 edit.2   seeds 86
+      1x LOST :: other.0 switch.1 sync.0 edit.1 sync.1 switch.1   seeds 277
+      1x LOST :: switch.2 switch.1 edit.2 sync.2   seeds 388
+barehet      n=1500 ok=942 same-bad=97 fixed=458 regression=0 mixed=3 | no-mirror n=1500 ok=942 same-bad=97 fixed=458 regression=0 mixed=3 | inv={} onlyHead(all)={"LOST":2,"APPEAR":1} onlyHead(no-mirror)={"LOST":2,"APPEAR":1}
+      1x LOST :: switch.0 sync.0 other.1 sync.1 switch.0   seeds 672
+      1x LOST :: switch.1 other.0 sync.1 sync.0 switch.1 sync.1   seeds 1048
+      1x APPEAR :: switch.1 sync.1 switch.0 sync.0 edit.0 switch.1 switch.0   seeds 1439
+
+core1        n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | no-mirror n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core1skew    n=1500 ok=950 same-bad=470 fixed=80 regression=0 mixed=0 | no-mirror n=1500 ok=950 same-bad=470 fixed=80 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core1coarse  n=1500 ok=946 same-bad=477 fixed=77 regression=0 mixed=0 | no-mirror n=1500 ok=946 same-bad=477 fixed=77 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core2        n=1500 ok=1414 same-bad=0 fixed=86 regression=0 mixed=0 | no-mirror n=1500 ok=1414 same-bad=0 fixed=86 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+core2two     n=1500 ok=1421 same-bad=1 fixed=78 regression=0 mixed=0 | no-mirror n=1500 ok=1421 same-bad=1 fixed=78 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+copy         n=1500 ok=1426 same-bad=2 fixed=72 regression=0 mixed=0 | no-mirror n=1500 ok=1426 same-bad=2 fixed=72 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+gyms         n=1500 ok=1426 same-bad=6 fixed=68 regression=0 mixed=0 | no-mirror n=1500 ok=1426 same-bad=6 fixed=68 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+first        n=1500 ok=1497 same-bad=3 fixed=0 regression=0 mixed=0 | no-mirror n=1500 ok=1497 same-bad=3 fixed=0 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+migrate      n=1500 ok=1016 same-bad=2 fixed=482 regression=0 mixed=0 | no-mirror n=1500 ok=1016 same-bad=2 fixed=482 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+old143       n=1500 ok=1257 same-bad=136 fixed=106 regression=1 mixed=0 | no-mirror n=1500 ok=1257 same-bad=136 fixed=106 regression=1 mixed=0 | inv={} onlyHead(all)={"CLOB":1} onlyHead(no-mirror)={"CLOB":1}
+old143m      n=1500 ok=1053 same-bad=265 fixed=180 regression=0 mixed=2 | no-mirror n=1500 ok=1053 same-bad=265 fixed=180 regression=0 mixed=2 | inv={} onlyHead(all)={"CLOB":2} onlyHead(no-mirror)={"CLOB":2}
+old146       n=1500 ok=1425 same-bad=45 fixed=30 regression=0 mixed=0 | no-mirror n=1500 ok=1425 same-bad=45 fixed=30 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+mixed        n=1500 ok=1257 same-bad=224 fixed=19 regression=0 mixed=0 | no-mirror n=1500 ok=1257 same-bad=224 fixed=19 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+restore      n=1500 ok=1389 same-bad=17 fixed=90 regression=0 mixed=4 | no-mirror n=1500 ok=1389 same-bad=17 fixed=90 regression=0 mixed=4 | inv={} onlyHead(all)={"LOST":2,"CLOB":2} onlyHead(no-mirror)={"LOST":2,"CLOB":2}
+restore1     n=1500 ok=1404 same-bad=20 fixed=70 regression=1 mixed=5 | no-mirror n=1500 ok=1404 same-bad=20 fixed=70 regression=1 mixed=5 | inv={} onlyHead(all)={"LOST":6} onlyHead(no-mirror)={"LOST":6}
+unit         n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | no-mirror n=1500 ok=1423 same-bad=0 fixed=77 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+reset        n=1500 ok=1441 same-bad=0 fixed=59 regression=0 mixed=0 | no-mirror n=1500 ok=1441 same-bad=0 fixed=59 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+signin       n=1500 ok=1032 same-bad=402 fixed=66 regression=0 mixed=0 | no-mirror n=1500 ok=1032 same-bad=402 fixed=66 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+tabs         n=1500 ok=1424 same-bad=0 fixed=76 regression=0 mixed=0 | no-mirror n=1500 ok=1424 same-bad=0 fixed=76 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+all          n=1500 ok=864 same-bad=602 fixed=32 regression=2 mixed=0 | no-mirror n=1500 ok=864 same-bad=602 fixed=32 regression=2 mixed=0 | inv={} onlyHead(all)={"LOST":2} onlyHead(no-mirror)={"LOST":2}
+het          n=1500 ok=944 same-bad=96 fixed=460 regression=0 mixed=0 | no-mirror n=1500 ok=944 same-bad=96 fixed=460 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetlong      n=1500 ok=958 same-bad=98 fixed=442 regression=0 mixed=2 | no-mirror n=1500 ok=958 same-bad=98 fixed=442 regression=0 mixed=2 | inv={} onlyHead(all)={"APPEAR":1,"LOST":1} onlyHead(no-mirror)={"APPEAR":1,"LOST":1}
+hettwo       n=1500 ok=959 same-bad=134 fixed=407 regression=0 mixed=0 | no-mirror n=1500 ok=959 same-bad=134 fixed=407 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetskew      n=1500 ok=621 same-bad=456 fixed=421 regression=0 mixed=2 | no-mirror n=1500 ok=621 same-bad=456 fixed=421 regression=0 mixed=2 | inv={} onlyHead(all)={"APPEAR":2} onlyHead(no-mirror)={"APPEAR":2}
+hetcopy      n=1500 ok=566 same-bad=406 fixed=527 regression=0 mixed=1 | no-mirror n=1500 ok=566 same-bad=406 fixed=527 regression=0 mixed=1 | inv={} onlyHead(all)={"APPEAR":1} onlyHead(no-mirror)={"APPEAR":1}
+hetgyms      n=1500 ok=897 same-bad=156 fixed=447 regression=0 mixed=0 | no-mirror n=1500 ok=897 same-bad=156 fixed=447 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetrestore   n=1500 ok=868 same-bad=168 fixed=458 regression=1 mixed=5 | no-mirror n=1500 ok=868 same-bad=168 fixed=458 regression=1 mixed=5 | inv={} onlyHead(all)={"LOST":2,"APPEAR":2,"CLOB":2} onlyHead(no-mirror)={"LOST":2,"APPEAR":2,"CLOB":2}
+hetsignin    n=1500 ok=695 same-bad=288 fixed=513 regression=0 mixed=4 | no-mirror n=1500 ok=695 same-bad=288 fixed=513 regression=0 mixed=4 | inv={} onlyHead(all)={"LOST":3,"APPEAR":1} onlyHead(no-mirror)={"LOST":3,"APPEAR":1}
+hettabs      n=1500 ok=799 same-bad=136 fixed=562 regression=0 mixed=3 | no-mirror n=1500 ok=799 same-bad=136 fixed=562 regression=0 mixed=3 | inv={} onlyHead(all)={"APPEAR":2,"LOST":1} onlyHead(no-mirror)={"APPEAR":2,"LOST":1}
+hetunit      n=1500 ok=869 same-bad=148 fixed=483 regression=0 mixed=0 | no-mirror n=1500 ok=869 same-bad=148 fixed=483 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+het143       n=1500 ok=830 same-bad=211 fixed=453 regression=0 mixed=6 | no-mirror n=1500 ok=830 same-bad=211 fixed=453 regression=0 mixed=6 | inv={} onlyHead(all)={"LOST":5,"CLOB":1} onlyHead(no-mirror)={"LOST":5,"CLOB":1}
+het146       n=1500 ok=949 same-bad=214 fixed=337 regression=0 mixed=0 | no-mirror n=1500 ok=949 same-bad=214 fixed=337 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+hetmixed     n=1500 ok=829 same-bad=360 fixed=307 regression=2 mixed=2 | no-mirror n=1500 ok=829 same-bad=360 fixed=307 regression=2 mixed=2 | inv={} onlyHead(all)={"LOST":2,"APPEAR":2} onlyHead(no-mirror)={"LOST":2,"APPEAR":2}
+hetall       n=1500 ok=529 same-bad=773 fixed=190 regression=1 mixed=7 | no-mirror n=1500 ok=529 same-bad=773 fixed=190 regression=1 mixed=7 | inv={} onlyHead(all)={"LOST":5,"APPEAR":3} onlyHead(no-mirror)={"LOST":5,"APPEAR":3}
+bare         n=1500 ok=1204 same-bad=168 fixed=125 regression=1 mixed=2 | no-mirror n=1500 ok=1204 same-bad=168 fixed=125 regression=1 mixed=2 | inv={} onlyHead(all)={"LOST":3} onlyHead(no-mirror)={"LOST":3}
+baremig      n=1500 ok=1024 same-bad=2 fixed=474 regression=0 mixed=0 | no-mirror n=1500 ok=1024 same-bad=2 fixed=474 regression=0 mixed=0 | inv={} onlyHead(all)={} onlyHead(no-mirror)={}
+bare143      n=1500 ok=1066 same-bad=248 fixed=172 regression=10 mixed=4 | no-mirror n=1500 ok=1066 same-bad=248 fixed=172 regression=10 mixed=4 | inv={} onlyHead(all)={"LOST":12,"CLOB":2} onlyHead(no-mirror)={"LOST":12,"CLOB":2}
+barehet      n=1500 ok=942 same-bad=97 fixed=458 regression=0 mixed=3 | no-mirror n=1500 ok=942 same-bad=97 fixed=458 regression=0 mixed=3 | inv={} onlyHead(all)={"LOST":2,"APPEAR":1} onlyHead(no-mirror)={"LOST":2,"APPEAR":1}
